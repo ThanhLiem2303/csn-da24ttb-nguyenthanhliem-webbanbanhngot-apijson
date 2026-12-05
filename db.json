@@ -1,0 +1,410 @@
+{
+  "cakes": [
+    {
+      "id": "19",
+      "name": "Bánh quy matcha chocolate",
+      "description": "Bánh quy trà xanh thơm bùi, thêm những miếng chocolate đậm vị.",
+      "price": 45000,
+      "stock": 10,
+      "icon": "🍪",
+      "imageUrl": "/products/matcha-chocolate-cookies.png",
+      "category": "Bánh quy",
+      "ingredients": [
+        "Bột mì",
+        "Bơ",
+        "Bột trà xanh",
+        "Chocolate",
+        "Đường"
+      ],
+      "detailDescription": "Bánh quy có màu xanh dịu và hương trà xanh đặc trưng, vị ngọt vừa kết hợp cùng những miếng chocolate đậm đà. Bơ tạo độ thơm và phần rìa bánh hơi giòn, bên trong vẫn có độ mềm nhẹ nếu nướng vừa tới. Bánh hợp dùng cùng trà nóng hoặc cà phê.",
+      "preparationSteps": [
+        "Đánh bơ mềm với đường đến khi hòa quyện, thêm trứng rồi trộn đều.",
+        "Rây bột mì cùng bột trà xanh, trộn vào hỗn hợp bơ và thêm chocolate cắt nhỏ.",
+        "Chia bột thành viên, đặt cách nhau trên khay và làm lạnh ngắn để bánh giữ dáng.",
+        "Nướng đến khi viền bánh vừa se vàng, để nguội trên khay cho bánh ổn định độ giòn."
+      ]
+    },
+    {
+      "id": "20",
+      "name": "Bánh kem dâu mini",
+      "description": "Bánh kem cỡ nhỏ phủ kem trắng mịn, trang trí dâu tươi và vụn dâu.",
+      "price": 75000,
+      "stock": 10,
+      "icon": "🍓",
+      "imageUrl": "/products/strawberry-cream-cake.png",
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Kem tươi",
+        "Dâu tây"
+      ],
+      "detailDescription": "Phiên bản mini gồm cốt bánh bông lan mềm, kem tươi đánh bông mịn và dâu tây tươi có vị chua ngọt. Kích thước nhỏ xinh phù hợp cho một phần ăn riêng, phần kem trắng làm nổi bật màu đỏ của dâu và vụn dâu trang trí. Bánh ngon nhất khi được giữ mát.",
+      "preparationSteps": [
+        "Đánh trứng với đường cho bông, trộn bột mì rồi nướng thành cốt bánh nhỏ.",
+        "Để cốt bánh nguội, rửa và thấm khô dâu tây, giữ lại vài quả đẹp để trang trí.",
+        "Đánh kem tươi đến khi bông mịn, phết kem lên cốt và xếp dâu cắt lát vào giữa.",
+        "Phủ kem bên ngoài, trang trí dâu tươi và làm lạnh nhẹ trước khi dùng."
+      ]
+    },
+    {
+      "id": "22",
+      "name": "Bánh quy chocolate chip",
+      "description": "Bánh quy chocolate mềm thơm, điểm những hạt chocolate đậm vị.",
+      "price": 39000,
+      "stock": 10,
+      "icon": "🍪",
+      "imageUrl": "/products/1793162424870_252993183239088804_5324971217151427776_19504a3b2021715698264fbcc256c16f.jpg",
+      "category": "Bánh quy",
+      "ingredients": [
+        "Bột mì",
+        "Bơ",
+        "Đường",
+        "Trứng",
+        "Chocolate"
+      ],
+      "detailDescription": "Bánh quy chocolate chip thơm mùi bơ, bên ngoài hơi giòn nhưng phần giữa vẫn mềm nhẹ. Chocolate chip tan vừa đủ khi nướng, tạo những điểm đắng ngọt trong từng miếng bánh. Bánh được chia thành phần nhỏ để tiện dùng trong bữa trà hoặc làm món ăn nhẹ.",
+      "preparationSteps": [
+        "Đánh bơ mềm với đường, thêm trứng và khuấy đến khi hỗn hợp mịn.",
+        "Trộn bột mì vào từ từ, sau đó thêm chocolate chip để phân bố đều trong khối bột.",
+        "Chia bột thành từng viên, đặt lên khay có lót giấy nướng và chừa khoảng cách.",
+        "Nướng đến khi rìa bánh vàng nhẹ, để nguội để bánh đạt độ giòn bên ngoài."
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Bánh su kem",
+      "description": "Vỏ bánh su vàng nhẹ, bên trong là nhân kem trứng béo mịn.",
+      "price": 28000,
+      "stock": 10,
+      "icon": "🍮",
+      "imageUrl": "/products/1793162424880_252993183239088804_5324971217151427776_05d31e8a7845537b1cc8415b67a958cb.jpg",
+      "category": "Bánh su",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Bơ",
+        "Sữa",
+        "Kem trứng"
+      ],
+      "detailDescription": "Vỏ su vàng nhẹ, rỗng ruột và có độ dai mềm đặc trưng, bên trong là nhân kem trứng sữa mịn béo. Phần nhân được bơm sau khi vỏ nguội để giữ vỏ không bị ỉu quá nhanh. Bánh có kích thước vừa ăn, ngon khi dùng mát và nên thưởng thức trong ngày.",
+      "preparationSteps": [
+        "Đun sôi nước hoặc sữa cùng bơ, cho bột mì vào khuấy đến khi khối bột róc nồi.",
+        "Để bột nguội bớt, thêm trứng từng phần và trộn đến khi bột bóng mượt.",
+        "Bắt bột thành từng chiếc nhỏ lên khay, nướng đến khi vỏ nở và vàng đều.",
+        "Nấu kem trứng sữa đến khi sánh mịn, để nguội rồi bơm vào vỏ bánh đã nguội."
+      ]
+    },
+    {
+      "id": "24",
+      "name": "Bánh kem nho xanh",
+      "description": "Bánh kem sữa tươi nhẹ dịu, trang trí nho xanh mọng nước và lá bạc hà.",
+      "price": 165000,
+      "stock": 10,
+      "icon": "🍇",
+      "imageUrl": "/products/1793162424889_252993183239088804_5324971217151427776_e5284d756ce5e42bca6acb0fd49616b4.jpg",
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Kem tươi",
+        "Nho xanh"
+      ],
+      "detailDescription": "Cốt bánh bông lan mềm nhẹ được kẹp và phủ kem sữa tươi ít ngọt, kết hợp nho xanh mọng nước tạo vị chua ngọt tươi mát. Nho được xếp trên mặt bánh cùng lá bạc hà để tạo điểm nhấn thanh nhã. Các lớp kem và cốt bánh được giữ lạnh để kết cấu ổn định.",
+      "preparationSteps": [
+        "Đánh trứng với đường, trộn bột nhẹ tay rồi nướng cốt bánh và để nguội hoàn toàn.",
+        "Rửa sạch, để ráo nho xanh; cắt đôi một phần nho để làm nhân.",
+        "Đánh kem tươi đến độ bông mịn, phết kem và xếp nho giữa các lớp cốt bánh.",
+        "Phủ kem mặt ngoài, trang trí nho và bạc hà rồi làm lạnh trước khi cắt."
+      ]
+    },
+    {
+      "id": "25",
+      "name": "Bánh chocolate Oreo",
+      "description": "Bánh chocolate mềm ẩm kẹp kem, phủ ganache và bánh quy Oreo.",
+      "price": 55000,
+      "stock": 10,
+      "icon": "🍫",
+      "imageUrl": "/products/1793162424896_252993183239088804_5324971217151427776_10eb3fbd7a9a48b5c8ea9db18dc0a151.jpg",
+      "category": "Bánh chocolate",
+      "ingredients": [
+        "Bột mì",
+        "Cacao",
+        "Trứng",
+        "Kem tươi",
+        "Bánh quy Oreo"
+      ],
+      "detailDescription": "Cốt bánh chocolate mềm ẩm có vị cacao rõ, xen giữa là lớp kem mịn để cân bằng vị đậm. Bánh được phủ ganache chocolate bóng nhẹ và thêm vụn Oreo giòn thơm ở mặt trên. Mỗi miếng có sự kết hợp giữa cốt mềm, kem béo và bánh quy giòn.",
+      "preparationSteps": [
+        "Rây bột mì với cacao, trộn cùng trứng và các nguyên liệu tạo cốt rồi nướng đến khi chín.",
+        "Để cốt bánh nguội, đánh kem tươi và kẹp kem giữa các lớp bánh.",
+        "Đun ấm kem tươi, rót lên chocolate để làm ganache mịn rồi phủ lên mặt bánh.",
+        "Rắc Oreo nghiền hoặc xếp bánh quy lên trên, làm lạnh nhẹ để các lớp ổn định."
+      ]
+    },
+    {
+      "id": "26",
+      "name": "Bánh mousse cà phê caramel",
+      "description": "Bánh mousse vị cà phê thơm dịu, phủ caramel và trang trí hạt cà phê.",
+      "price": 58000,
+      "stock": 10,
+      "icon": "☕",
+      "imageUrl": "/products/1793162424904_252993183239088804_5324971217151427776_9fd7fc2033f8e544105d36bb978feddd.jpg",
+      "category": "Bánh mousse",
+      "ingredients": [
+        "Cà phê",
+        "Kem tươi",
+        "Trứng",
+        "Bột mì",
+        "Caramel"
+      ],
+      "detailDescription": "Lớp mousse cà phê bông mịn mang hương thơm rang dịu và vị đắng nhẹ, kết hợp cùng caramel ngọt thơm để tạo hậu vị cân bằng. Bên dưới là lớp cốt bánh mỏng giúp kết cấu chắc hơn, phía trên phủ caramel và điểm hạt cà phê trang trí. Bánh được làm lạnh để mousse giữ dáng đẹp.",
+      "preparationSteps": [
+        "Nướng một lớp cốt bánh mỏng từ trứng và bột mì, để nguội rồi đặt vào khuôn.",
+        "Pha cà phê đậm, để nguội; trộn với phần nền mousse đã chuẩn bị và fold cùng kem tươi bông mềm.",
+        "Đổ mousse lên cốt bánh, làm phẳng mặt và làm lạnh đến khi phần mousse định hình.",
+        "Phủ caramel, trang trí hạt cà phê hoặc kem rồi giữ lạnh trước khi dùng."
+      ]
+    },
+    {
+      "id": "27",
+      "name": "Bánh kem xoài đào",
+      "description": "Bánh kem mềm với nhân trái cây vàng thơm, phủ lớp thạch xoài óng nhẹ.",
+      "price": 58000,
+      "stock": 10,
+      "icon": "🥭",
+      "imageUrl": "/products/1794233261562_252993183239088804_5324971217151427776_9c5a90b01a9c4209e7bac3ea8ef4b1e2.jpg",
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Kem tươi",
+        "Xoài",
+        "Đào"
+      ],
+      "detailDescription": "Miếng bánh gồm cốt bông lan mềm xen kem tươi nhẹ và những miếng trái cây vàng ngọt dịu. Mặt bánh phủ lớp thạch xoài trong, thêm kem tươi để cân bằng vị béo và vị trái cây.",
+      "preparationSteps": [
+        "Nướng cốt bông lan mềm, để nguội rồi cắt thành từng lớp.",
+        "Đánh kem tươi, cắt xoài và đào thành miếng nhỏ để làm nhân.",
+        "Xếp xen kẽ cốt bánh, kem và trái cây; phủ kem mỏng lên mặt bánh.",
+        "Thêm lớp thạch xoài và giữ lạnh trước khi dùng."
+      ]
+    },
+    {
+      "id": "28",
+      "name": "Bánh chocolate ba lớp",
+      "description": "Cốt cacao đậm vị xen kẽ lớp kem chocolate và kem vani mềm mịn.",
+      "price": 55000,
+      "stock": 10,
+      "icon": "🍫",
+      "imageUrl": "/products/1794233261583_252993183239088804_5324971217151427776_ac732932cff6ebc2d42bdcca3a468db3.jpg",
+      "category": "Bánh chocolate",
+      "ingredients": [
+        "Bột mì",
+        "Cacao",
+        "Trứng",
+        "Kem tươi",
+        "Chocolate"
+      ],
+      "detailDescription": "Bánh có nhiều lớp cốt cacao mềm ẩm, kẹp giữa là kem chocolate mượt và phủ một lớp kem vani dịu nhẹ. Một quả cherry đỏ được dùng để trang trí, tạo điểm nhấn cho vị chocolate đậm.",
+      "preparationSteps": [
+        "Trộn bột mì, cacao và trứng rồi nướng thành cốt bánh mềm.",
+        "Để cốt bánh nguội, chuẩn bị kem chocolate và kem vani.",
+        "Xếp các lớp cốt bánh xen kẽ kem, sau đó làm lạnh cho bánh định hình.",
+        "Phủ kem vani và trang trí cherry trước khi cắt miếng."
+      ]
+    },
+    {
+      "id": "29",
+      "name": "Bánh kem cherry cam",
+      "description": "Bánh bông lan kem tươi vị cam nhẹ, điểm cherry vàng tươi mát.",
+      "price": 52000,
+      "stock": 10,
+      "icon": "🍊",
+      "imageUrl": "/products/1794233261595_252993183239088804_5324971217151427776_77290d42e67b47d66571369fb4ab8dff.jpg",
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Kem tươi",
+        "Cherry",
+        "Mứt trái cây"
+      ],
+      "detailDescription": "Cốt bánh bông lan vàng mềm được kẹp kem tươi và một lớp mứt trái cây chua ngọt. Mặt bánh phủ kem mịn, trang trí cherry vàng cùng kem bắt bông, mang hương vị nhẹ nhàng và tươi sáng.",
+      "preparationSteps": [
+        "Đánh trứng với đường, trộn bột nhẹ tay rồi nướng thành cốt bánh.",
+        "Để bánh nguội, đánh bông kem tươi và chuẩn bị mứt trái cây.",
+        "Kẹp kem và mứt giữa các lớp cốt bánh, phủ kem bên ngoài.",
+        "Trang trí cherry vàng và giữ lạnh trước khi dùng."
+      ]
+    },
+    {
+      "id": "30",
+      "name": "Bánh kem chanh tươi",
+      "description": "Bánh kem vị chanh thanh mát, trang trí kem tươi và lát chanh xanh.",
+      "price": 52000,
+      "stock": 10,
+      "icon": "🍋",
+      "imageUrl": "/products/1794233261605_252993183239088804_5324971217151427776_7fda550fbc12dda2b1b18127b6442236.jpg",
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Kem tươi",
+        "Chanh xanh"
+      ],
+      "detailDescription": "Miếng bánh có lớp cốt mềm và phần kem chanh dịu nhẹ, điểm chút vị chua thơm của chanh xanh. Kem tươi bắt bông trang trí giúp bánh mềm mượt, hợp dùng lạnh sau bữa ăn.",
+      "preparationSteps": [
+        "Nướng cốt bánh bông lan mỏng và để nguội.",
+        "Trộn nước cốt chanh cùng kem để tạo lớp nhân chua dịu.",
+        "Xếp kem chanh lên cốt bánh, phủ nhẹ mặt bánh và làm lạnh.",
+        "Trang trí kem tươi và lát chanh xanh trước khi dùng."
+      ]
+    },
+    {
+      "id": "31",
+      "name": "Bánh croissant bơ",
+      "description": "Croissant nhiều lớp vàng giòn, thơm mùi bơ, ngon khi dùng ấm.",
+      "price": 28000,
+      "stock": 12,
+      "icon": "🥐",
+      "imageUrl": "/products/1794233925460_252993183239088804_5324971217151427776_a34e9d47b3ceb5e32c94011b392b1e55.jpg",
+      "category": "Bánh ngọt",
+      "ingredients": [
+        "Bột mì",
+        "Bơ",
+        "Sữa",
+        "Men nở",
+        "Trứng"
+      ],
+      "detailDescription": "Bánh croissant được cán nhiều lớp bột và bơ, nướng đến khi vỏ vàng thơm, giòn nhẹ bên ngoài và ruột bánh mềm xốp. Có thể dùng kèm bơ hoặc thưởng thức cùng cà phê.",
+      "preparationSteps": [
+        "Nhào bột cùng sữa, men và một phần bơ rồi để bột nghỉ.",
+        "Cán bơ vào bột, gấp và cán nhiều lần để tạo các lớp mỏng.",
+        "Cuộn tạo hình croissant, ủ đến khi nở nhẹ rồi quét trứng.",
+        "Nướng đến khi bánh vàng đều và để nguội bớt trước khi dùng."
+      ]
+    },
+    {
+      "id": "32",
+      "name": "Bánh canelé chocolate",
+      "description": "Canelé vỏ caramel giòn nhẹ, ruột mềm thơm hương vanilla và cacao.",
+      "price": 32000,
+      "stock": 10,
+      "icon": "🍮",
+      "imageUrl": "/products/1794233925483_252993183239088804_5324971217151427776_48787b6014b4dbd120d5b2dbf100f394.jpg",
+      "category": "Bánh nướng",
+      "ingredients": [
+        "Bột mì",
+        "Sữa",
+        "Trứng",
+        "Bơ",
+        "Cacao"
+      ],
+      "detailDescription": "Bánh canelé nhỏ có lớp vỏ nướng nâu bóng và phần ruột mềm ẩm với hương vanilla thoảng cacao. Bánh hợp dùng cùng trà hoặc cà phê, có thể thưởng thức nguyên chiếc hoặc cắt đôi.",
+      "preparationSteps": [
+        "Đun sữa với bơ, trộn cùng trứng, đường và bột đến khi mịn.",
+        "Thêm cacao và vanilla, để bột nghỉ lạnh cho hương vị hòa quyện.",
+        "Rót bột vào khuôn canelé và nướng đến khi vỏ sẫm màu.",
+        "Để bánh nguội nhẹ để lớp vỏ ổn định trước khi dùng."
+      ]
+    },
+    {
+      "id": "33",
+      "name": "Pudding matcha Puru Puru",
+      "description": "Pudding matcha mịn mát, vị trà xanh dịu và hậu vị hơi đắng.",
+      "price": 35000,
+      "stock": 10,
+      "icon": "🍵",
+      "imageUrl": "/products/1794233925497_252993183239088804_5324971217151427776_341ba4078690b9f178f5b9a7d9f01eef.jpg",
+      "category": "Pudding",
+      "ingredients": [
+        "Sữa",
+        "Kem tươi",
+        "Bột matcha",
+        "Đường",
+        "Gelatin"
+      ],
+      "detailDescription": "Pudding matcha có kết cấu mượt, mềm rung nhẹ, vị sữa béo dịu kết hợp hương trà xanh thanh và hơi đắng. Món tráng miệng được làm lạnh để giữ độ mát và kết cấu mềm mịn.",
+      "preparationSteps": [
+        "Hòa tan matcha với một ít sữa ấm cho mịn.",
+        "Đun sữa cùng đường, trộn với matcha và gelatin đã ngâm mềm.",
+        "Thêm kem tươi, lọc hỗn hợp rồi rót vào khuôn.",
+        "Làm lạnh đến khi pudding đông mềm và dùng mát."
+      ]
+    },
+    {
+      "id": "34",
+      "name": "Donut chocolate cốm màu",
+      "description": "Donut mềm phủ chocolate đậm vị và cốm màu giòn vui mắt.",
+      "price": 32000,
+      "stock": 10,
+      "icon": "🍩",
+      "imageUrl": "/products/1794233925517_252993183239088804_5324971217151427776_33215d4ba02086b3f32ccf0bb9a09442.jpg",
+      "category": "Bánh donut",
+      "ingredients": [
+        "Bột mì",
+        "Men nở",
+        "Sữa",
+        "Bơ",
+        "Chocolate",
+        "Cốm màu"
+      ],
+      "detailDescription": "Bánh donut chiên hoặc nướng có ruột mềm, phủ lớp chocolate mượt và rắc cốm màu nhiều sắc. Vị chocolate ngọt đậm kết hợp phần bánh thơm bơ, thích hợp làm món ăn nhẹ.",
+      "preparationSteps": [
+        "Nhào bột mì với sữa, men và bơ đến khi bột mịn, để bột nở.",
+        "Tạo hình vòng donut, ủ thêm rồi chiên hoặc nướng đến khi chín vàng.",
+        "Đun chảy chocolate và phủ đều lên mặt bánh.",
+        "Rắc cốm màu khi chocolate còn mềm, để lớp phủ se lại."
+      ]
+    },
+    {
+      "id": "35",
+      "name": "Bánh quy chocolate chip",
+      "description": "Bánh quy bơ mềm thơm, nhiều chocolate chip, đóng phần hai chiếc.",
+      "price": 45000,
+      "stock": 10,
+      "icon": "🍪",
+      "imageUrl": "/products/1794233925525_252993183239088804_5324971217151427776_b9e7bedcb950798ad29f513c07345b1d.jpg",
+      "category": "Bánh quy",
+      "ingredients": [
+        "Bột mì",
+        "Bơ",
+        "Đường nâu",
+        "Trứng",
+        "Chocolate chip"
+      ],
+      "detailDescription": "Bánh quy nướng thơm mùi bơ, phần rìa vàng nhẹ và bên trong mềm xốp với nhiều miếng chocolate chip. Sản phẩm gồm hai chiếc, hợp dùng cùng sữa hoặc cà phê.",
+      "preparationSteps": [
+        "Đánh bơ với đường nâu, thêm trứng và trộn đều.",
+        "Trộn bột mì vào hỗn hợp rồi cho chocolate chip.",
+        "Chia bột thành viên, đặt lên khay và nướng đến khi rìa vàng.",
+        "Để nguội trên khay trước khi đóng gói."
+      ]
+    },
+    {
+      "id": "36",
+      "name": "Mousse chocolate cherry",
+      "description": "Mousse chocolate mịn béo, điểm kem tươi và cherry chín mọng.",
+      "price": 62000,
+      "stock": 10,
+      "icon": "🍒",
+      "imageUrl": "/products/1794233925532_252993183239088804_5324971217151427776_de404eb12d14f09e445363cd0ea4af4e.jpg",
+      "category": "Bánh mousse",
+      "ingredients": [
+        "Chocolate",
+        "Kem tươi",
+        "Cacao",
+        "Cherry",
+        "Bánh quy"
+      ],
+      "detailDescription": "Phần mousse chocolate mềm mượt, vị cacao đậm vừa phải, đặt trên lớp đế bánh giòn. Kem tươi và cherry trên mặt bánh tạo vị ngọt chua cân bằng, phù hợp cho một phần tráng miệng cá nhân.",
+      "preparationSteps": [
+        "Làm đế bánh bằng bánh quy nghiền trộn bơ và ép vào khuôn nhỏ.",
+        "Đun chảy chocolate, để nguội bớt rồi trộn cùng kem tươi đánh bông.",
+        "Đổ mousse lên đế, làm lạnh cho bánh định hình.",
+        "Trang trí kem tươi và cherry trước khi dùng."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 400" fill="none">
+  <defs>
+    <clipPath id="cake">
+      <path d="M25 219c0-11 5-20 14-28l76-66 177 13 65 39c9 5 13 13 13 23v115c0 16-11 27-27 30L65 390c-23 3-40-10-40-32V219Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cake)">
+    <path d="M20 220 107 144l66 28 62-30 137 67v117l-355 59 3-165Z" fill="#F3D5AC"/>
+    <path d="m22 244 55-5c31-3 40-20 74-18 29 2 38 14 67 11 28-3 38-20 67-19l87 4v68l-350 52v-93Z" fill="#F5B6C2"/>
+    <path d="m22 310 66-12c28-5 41 2 65 0l205-29 12 50-8 26-301 47-37-15-2-67Z" fill="#F8E8E8"/>
+    <path d="m25 354 345-45v41l-15 17-286 42c-21 3-39-8-42-27l-2-28Z" fill="#F2D5AD"/>
+    <path d="M47 302c2-29 23-53 49-57 25-3 45 14 52 41l-101 18Z" fill="#BA536A"/>
+    <path d="M165 285c5-28 25-48 48-50 24-1 43 16 48 39l-96 14Z" fill="#BA536A"/>
+    <path d="M272 270c7-27 27-45 50-45 23 0 40 16 46 37l-96 14Z" fill="#BA536A"/>
+    <g fill="#F7D8D5">
+      <ellipse cx="76" cy="275" rx="3.5" ry="8" transform="rotate(-25 76 275)"/>
+      <ellipse cx="96" cy="264" rx="3.5" ry="8" transform="rotate(-8 96 264)"/>
+      <ellipse cx="117" cy="269" rx="3.5" ry="8" transform="rotate(18 117 269)"/>
+      <ellipse cx="91" cy="286" rx="3.5" ry="8" transform="rotate(-28 91 286)"/>
+      <ellipse cx="112" cy="285" rx="3.5" ry="8" transform="rotate(24 112 285)"/>
+      <ellipse cx="188" cy="271" rx="3.5" ry="7" transform="rotate(-23 188 271)"/>
+      <ellipse cx="209" cy="263" rx="3.5" ry="8"/>
+      <ellipse cx="230" cy="270" rx="3.5" ry="7" transform="rotate(24 230 270)"/>
+      <ellipse cx="205" cy="282" rx="3.5" ry="7" transform="rotate(-25 205 282)"/>
+      <ellipse cx="224" cy="282" rx="3.5" ry="7" transform="rotate(25 224 282)"/>
+      <ellipse cx="294" cy="255" rx="3.5" ry="7" transform="rotate(-25 294 255)"/>
+      <ellipse cx="316" cy="246" rx="3.5" ry="8"/>
+      <ellipse cx="337" cy="254" rx="3.5" ry="7" transform="rotate(25 337 254)"/>
+      <ellipse cx="311" cy="266" rx="3.5" ry="7" transform="rotate(-25 311 266)"/>
+      <ellipse cx="331" cy="264" rx="3.5" ry="7" transform="rotate(25 331 264)"/>
+    </g>
+  </g>
+  <path d="M25 219c0-11 5-20 14-28l77-67c-7-18 1-41 19-53 11-7 24-9 37-8 1-16 12-32 28-39 14-6 28-2 37 10 5 6 8 13 9 21 9-10 23-15 37-13 18 2 30 16 32 34 2 13-3 25-11 34l48 32c10 6 18 15 18 28 0 14-11 20-26 24-19 5-34 1-54 0-17-1-26 6-43 9-22 4-36-5-57-4-22 1-35 13-57 13-23 1-35-8-57-4-16 3-30 12-51 8-11-2-20-9-20-21v-6Z" fill="#FFF8EC" stroke="#B34B64" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M108 150c-4-19 6-37 23-45 5-21 23-34 42-32 2 16 12 25 22 33-4 17-3 36 7 53 7 12 18 21 31 25-18 10-42 5-55-12-18 8-41 2-52-13-9 1-17-3-18-9Z" fill="#FFF8EC" stroke="#B34B64" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M123 119c9 15 22 23 39 26m-48-2c7 15 20 24 37 27" stroke="#E9A5A9" stroke-width="5" stroke-linecap="round"/>
+  <path d="M191 48c4-26 25-40 48-35 22 4 36 23 34 47 12-20 31-28 47-22 1 17-9 32-25 43 23-1 39 11 42 30 3 19-6 34-23 47-18 15-48 35-68 38-16 2-31-8-45-24-14-16-26-35-26-57 0-19 6-36 20-48 6-6 13-11 23-14-14 1-24 0-27-5Z" fill="#E87581" stroke="#B34B64" stroke-width="9" stroke-linejoin="round"/>
+  <g fill="#FFF2E5">
+    <ellipse cx="222" cy="72" rx="4.5" ry="8" transform="rotate(12 222 72)"/>
+    <ellipse cx="250" cy="89" rx="4.5" ry="8" transform="rotate(-8 250 89)"/>
+    <ellipse cx="279" cy="77" rx="4.5" ry="8" transform="rotate(12 279 77)"/>
+    <ellipse cx="231" cy="111" rx="4.5" ry="8" transform="rotate(-5 231 111)"/>
+    <ellipse cx="260" cy="123" rx="4.5" ry="8" transform="rotate(8 260 123)"/>
+    <ellipse cx="285" cy="106" rx="4.5" ry="8" transform="rotate(23 285 106)"/>
+  </g>
+  <path d="M191 48c-8-10-13-24-11-38 17 0 31 9 39 25 8-13 22-20 38-18 0 13-6 25-16 34" fill="#B34B64" stroke="#B34B64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25 219c0-11 5-20 14-28l76-66 177 13 65 39c9 5 13 13 13 23v115c0 16-11 27-27 30L65 390c-23 3-40-10-40-32V219Z" stroke="#B34B64" stroke-width="10" stroke-linejoin="round"/>
+</svg>

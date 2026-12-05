@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.vercel
+.vscode
+.env
+.env.*
+server-data.json
+*.zip
+server-data.json.tmp
+*.log
+logs
+dist-ssr
