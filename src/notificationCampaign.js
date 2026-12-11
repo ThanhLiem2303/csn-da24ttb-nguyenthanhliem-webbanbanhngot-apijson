@@ -11,4 +11,4 @@ export const campaignAudiences = {
   customer: 'Một khách hàng',
 }
 
-export const campaignLimits = { title: 100, message: 800 }
+export const campaignLimits = { title: 100, message: 500 }

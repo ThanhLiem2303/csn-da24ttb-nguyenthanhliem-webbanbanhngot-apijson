@@ -34,7 +34,7 @@ const iconPaths = {
   send: 'm3 10 18-7-7 18-3-8-8-3Zm8 3 10-10',
 }
 
-function Icon({ name }) {
+export function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={iconPaths[name]} /></svg>
 }
 
@@ -178,25 +178,39 @@ function NotificationState({ title, children }) {
   </div>
 }
 
-function NotificationRow({ item, admin, busy, showClock, onSelect, onRemove }) {
+function NotificationContent({ item, showClock, admin }) {
   const message = displayMessage(item)
+  return (
+    <>
+      <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
+      <span className="notification-copy">
+        <span className="notification-row-heading">
+          <strong>{item.title}</strong>
+          {item.orderStatus && <OrderStatus status={item.orderStatus} />}
+        </span>
+        <span title={message !== item.message ? item.message : undefined}>{message}</span>
+        {item.category && <small>{item.category}</small>}
+        {item.createdAt ? <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>
+          {showClock ? clockTime.format(new Date(item.createdAt)) : timeLabel(item.createdAt)}
+        </time> : <span>Vừa xong</span>}
+        {admin && <span className="notification-action">Xem chi tiết →</span>}
+      </span>
+      {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
+    </>
+  )
+}
+
+export function NotificationPreviewCard({ item }) {
+  return <ul className="notification-list">
+    <li className="is-unread"><div className="notification-item"><NotificationContent item={item} /></div></li>
+  </ul>
+}
+
+function NotificationRow({ item, admin, busy, showClock, onSelect, onRemove }) {
   return (
     <li className={item.read ? '' : 'is-unread'}>
       <button type="button" className="notification-item" disabled={busy} onClick={() => void onSelect(item)}>
-        <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
-        <span className="notification-copy">
-          <span className="notification-row-heading">
-            <strong>{item.title}</strong>
-            {item.orderStatus && <OrderStatus status={item.orderStatus} />}
-          </span>
-          <span title={message !== item.message ? item.message : undefined}>{message}</span>
-          {item.category && <small>{item.category}</small>}
-          <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>
-            {showClock ? clockTime.format(new Date(item.createdAt)) : timeLabel(item.createdAt)}
-          </time>
-          {admin && <span className="notification-action">Xem chi tiết →</span>}
-        </span>
-        {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
+        <NotificationContent item={item} admin={admin} showClock={showClock} />
       </button>
       <button type="button" className="notification-delete" disabled={busy} onClick={() => void onRemove(item)}
         aria-label={`Xóa thông báo: ${item.title}`} title="Xóa thông báo"><Icon name="trash" /></button>

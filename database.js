@@ -97,6 +97,34 @@ export async function updateNotificationReceipts(userId, ids, deleted, admin = f
   `, [userId, ids, deleted])
 }
 
+const campaignAudienceCondition = `
+  ($1::text = 'all'
+    OR ($1::text = 'customer' AND customer.id = $2::text)
+    OR ($1::text = 'buyers' AND EXISTS (
+      SELECT 1 FROM public.orders WHERE user_id = customer.id AND status = 'completed'
+    )))
+`
+
+export async function countNotificationRecipients(audience, customerId) {
+  const { rows: [result] } = await pool.query(`
+    SELECT count(*)::int AS "recipientCount" FROM public.users AS customer
+    WHERE ${campaignAudienceCondition}
+  `, [audience, customerId])
+  return result
+}
+
+export async function notificationCampaignStats() {
+  const { rows: [result] } = await pool.query(`
+    SELECT (SELECT count(*)::int FROM public.notification_campaigns) AS "sentCount",
+      count(*)::int AS "recipientCount", count(receipt.read_at)::int AS "readCount",
+      COALESCE(round(count(receipt.read_at) * 100.0 / NULLIF(count(*), 0), 1), 0)::float8 AS "readRate"
+    FROM public.notification_campaign_recipients AS recipient
+    LEFT JOIN public.notification_receipts AS receipt
+      ON receipt.user_id = recipient.user_id AND receipt.event_id = 'campaign:' || recipient.campaign_id::text
+  `)
+  return result
+}
+
 export async function createNotificationCampaign(campaign) {
   const { id, title, message, kind, audience, customerId } = campaign
   const client = await pool.connect()
@@ -120,13 +148,9 @@ export async function createNotificationCampaign(campaign) {
     }
     const recipients = await client.query(`
       INSERT INTO public.notification_campaign_recipients (campaign_id, user_id)
-      SELECT $1, customer.id FROM public.users AS customer
-      WHERE $2::text = 'all'
-        OR ($2::text = 'customer' AND customer.id = $3::text)
-        OR ($2::text = 'buyers' AND EXISTS (
-          SELECT 1 FROM public.orders WHERE user_id = customer.id AND status = 'completed'
-        ))
-    `, [id, audience, customerId])
+      SELECT $3::uuid, customer.id FROM public.users AS customer
+      WHERE ${campaignAudienceCondition}
+    `, [audience, customerId, id])
     if (!recipients.rowCount) {
       await client.query('ROLLBACK')
       return { empty: true }
@@ -150,16 +174,17 @@ export async function findNotificationCustomers(query) {
   return rows
 }
 
-export async function sentNotificationCampaigns(hidden, page) {
+export async function sentNotificationCampaigns(hidden, page, kind, query) {
   const { rows } = await pool.query(`
-    SELECT campaign.id, campaign.title, campaign.kind, campaign.audience,
+    SELECT campaign.id, campaign.title, campaign.message, campaign.kind, campaign.audience,
       campaign.sent_at AS "sentAt", campaign.revoked_at AS "revokedAt",
       customer.name AS "customerName", customer.email AS "customerEmail",
       counts.recipients AS "recipientCount", counts.read AS "readCount",
       COALESCE(round(counts.read * 100.0 / NULLIF(counts.recipients, 0), 1), 0)::float8 AS "readRate"
     FROM (
       SELECT * FROM public.notification_campaigns
-      WHERE (hidden_at IS NOT NULL) = $1
+      WHERE (hidden_at IS NOT NULL) = $1 AND ($3::text = '' OR kind = $3)
+        AND ($4::text = '' OR strpos(lower(title), lower($4)) > 0 OR strpos(lower(message), lower($4)) > 0)
       ORDER BY sent_at DESC, id DESC LIMIT 21 OFFSET $2
     ) AS campaign
     LEFT JOIN public.users AS customer ON customer.id = campaign.customer_id
@@ -171,7 +196,7 @@ export async function sentNotificationCampaigns(hidden, page) {
       WHERE recipient.campaign_id = campaign.id
     ) AS counts
     ORDER BY campaign.sent_at DESC, campaign.id DESC
-  `, [hidden, (page - 1) * 20])
+  `, [hidden, (page - 1) * 20, kind, query])
   return { items: rows.slice(0, 20), hasMore: rows.length > 20 }
 }
 

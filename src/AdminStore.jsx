@@ -4,6 +4,7 @@ import AdminOrders from './AdminOrders.jsx'
 import AdminCatalog from './AdminCatalog.jsx'
 import AdminReviews from './AdminReviews.jsx'
 import AdminNotificationCampaigns from './AdminNotificationCampaigns.jsx'
+import { Icon as NotificationIcon } from './NotificationCenter.jsx'
 import { AdminCustomRequests } from './ShopActions.jsx'
 
 const defaultOrderFilters = { status: 'all', query: '', sort: 'newest', from: '', to: '' }
@@ -31,7 +32,7 @@ export default function AdminStore({
   const visibleSections = [
     ...sections,
     ...(customRequestsEnabled ? [['custom-requests', 'Bánh đặt riêng', '◇']] : []),
-    ...(requestCampaigns ? [['notifications', 'Thông báo', '🔔']] : []),
+    ...(requestCampaigns ? [['notifications', 'Thông báo']] : []),
   ]
   const recent = [...orders].sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
 
@@ -45,14 +46,14 @@ export default function AdminStore({
       <nav className="admin-store-nav" style={{ "--store-tab-count": visibleSections.length }} aria-label="Các mục quản trị">
         {visibleSections.map(([value, label, icon]) => (
           <button key={value} type="button" aria-current={section === value ? 'page' : undefined} onClick={() => setSection(value)}>
-            <span aria-hidden="true">{icon}</span>{label}
+            <span aria-hidden="true">{value === 'notifications' ? <span className="campaign-nav-icon"><NotificationIcon name="bell" /></span> : icon}</span>{label}
           </button>
         ))}
       </nav>
 
       <div
         key={section}
-        className="admin-store-viewport"
+        className={`admin-store-viewport${section === 'notifications' ? ' campaign-viewport' : ''}`}
         role="region"
         aria-labelledby="admin-store-section-title"
         tabIndex={0}

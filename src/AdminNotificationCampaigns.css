@@ -1,6 +1,131 @@
 .campaign-manager {
   display: grid;
   gap: 14px;
+  min-width: 0;
+}
+
+.campaign-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: #d9a9bc transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .campaign-viewport {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .campaign-viewport::-webkit-scrollbar { width: 6px; }
+  .campaign-viewport::-webkit-scrollbar-thumb { border-radius: 6px; background: #d9a9bc; }
+}
+
+.campaign-nav-icon {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.campaign-nav-icon svg,
+.campaign-manager svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campaign-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.campaign-heading p {
+  margin-top: 4px;
+  color: #74545f;
+  font-size: 13px;
+}
+
+.campaign-heading > svg,
+.campaign-stats svg {
+  flex: none;
+  color: #a13d60;
+}
+
+.campaign-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.campaign-stats > div {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: clamp(7px, 1.6vw, 13px);
+  border: 1px solid #ead2dc;
+  border-radius: 12px;
+  background: #fffaf7;
+  overflow-wrap: anywhere;
+}
+
+.campaign-stats dt {
+  color: #74545f;
+  font-size: 12px;
+}
+
+.campaign-stats dd {
+  grid-row: 2;
+  margin: 0;
+  color: #50372f;
+  font-size: clamp(16px, 3vw, 23px);
+  font-weight: 700;
+}
+
+.campaign-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.campaign-tabs button {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #f4e6ed;
+  color: #8c3956;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.campaign-tabs button:hover {
+  border-color: #d9a9bc;
+}
+
+.campaign-tabs button:is([aria-pressed="true"], [aria-selected="true"]) {
+  background: #a13d60;
+  color: #fff;
+}
+
+.campaign-composer {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 680px) {
+  .campaign-composer {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .campaign-manager :is(h3, h4, h5, p) {
@@ -21,13 +146,20 @@
 
 .campaign-form,
 .campaign-form label,
-.campaign-preview {
+.campaign-history-filters label {
   display: grid;
   gap: 7px;
   min-width: 0;
 }
 
-.campaign-form :is(input, select, textarea) {
+.campaign-form fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.campaign-form :is(input, select, textarea),
+.campaign-history-filters :is(input, select) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -37,6 +169,14 @@
   background: white;
   color: inherit;
   font: inherit;
+}
+
+.campaign-form [aria-invalid="true"] {
+  border-color: #a13d60;
+}
+
+.campaign-field-meta {
+  justify-self: end;
 }
 
 .campaign-form textarea {
@@ -64,15 +204,64 @@
   justify-content: flex-end;
 }
 
-.campaign-preview p {
+.campaign-preview {
+  background: #f6e9ef;
+}
+
+.campaign-notification-preview {
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 10px;
+  border: 1px solid #e9c8d6;
+  border-radius: 14px;
+  background: #fffaf7;
+}
+
+.campaign-notification-preview[data-device="mobile"] {
+  width: 86%;
+  max-width: 260px;
+  border-radius: 16px 16px 7px 7px;
+}
+
+.campaign-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e9c8d6;
+}
+
+.campaign-preview-title svg {
+  color: #a13d60;
+}
+
+.campaign-notification-preview .notification-item {
+  cursor: default;
+}
+
+.campaign-estimate {
+  display: grid;
+  gap: 4px;
+  color: #74545f;
+  font-size: 13px;
+}
+
+.campaign-history-detail p {
   white-space: pre-wrap;
+}
+
+.campaign-history-detail summary {
+  color: #913957;
+  cursor: pointer;
 }
 
 .campaign-search {
   display: grid;
   gap: 4px;
-  max-height: 168px;
-  overflow: auto;
   margin: 0;
   padding: 0;
   list-style: none;

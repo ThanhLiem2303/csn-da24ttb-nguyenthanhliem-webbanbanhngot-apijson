@@ -17,6 +17,8 @@ import {
   sentNotificationCampaigns,
   updateNotificationCampaign,
   customerNotificationCampaigns,
+  countNotificationRecipients,
+  notificationCampaignStats,
 } from './database.js'
 import { adminNotificationEvents, notificationEvents } from './notifications.js'
 import { getStock, isLowStock } from './src/inventory.js'
@@ -270,6 +272,11 @@ async function listNotifications(events, recipient, admin, observedAt) {
 
 const campaignIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
+function validCampaignAudience(audience, customerId) {
+  return typeof audience === 'string' && Object.hasOwn(campaignAudiences, audience) &&
+    (audience !== 'customer' || (typeof customerId === 'string' && /^[\w-]{1,100}$/.test(customerId)))
+}
+
 async function sendNotificationCampaign(request) {
   const body = await readJson(request, 8192)
   const { id, kind, audience } = body ?? {}
@@ -278,10 +285,9 @@ async function sendNotificationCampaign(request) {
   const customerId = audience === 'customer' ? body.customerId : null
   if (typeof id !== 'string' || !campaignIdPattern.test(id) ||
       typeof kind !== 'string' || !Object.hasOwn(campaignTypes, kind) ||
-      typeof audience !== 'string' || !Object.hasOwn(campaignAudiences, audience) ||
+      !validCampaignAudience(audience, customerId) ||
       !title || title.length > campaignLimits.title || !message || message.length > campaignLimits.message ||
-      /\0/.test(title + message) ||
-      (audience === 'customer' && (typeof customerId !== 'string' || !/^[\w-]{1,100}$/.test(customerId)))) {
+      /\0/.test(title + message)) {
     throw new ApiError(400, 'Vui lòng kiểm tra tiêu đề, nội dung, loại và người nhận thông báo.')
   }
   const result = await createNotificationCampaign({ id, title, message, kind, audience, customerId })
@@ -594,9 +600,27 @@ if (token) {
         send(response, result.replay ? 200 : 201, result)
       } else {
         const page = Number(url.searchParams.get('page') ?? 1)
+        const kind = url.searchParams.get('kind') ?? ''
+        const query = (url.searchParams.get('q') ?? '').trim()
         if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new ApiError(400, 'Số trang không hợp lệ.')
-        send(response, 200, await sentNotificationCampaigns(url.searchParams.get('hidden') === '1', page))
+        if ((kind && !Object.hasOwn(campaignTypes, kind)) || query.length > 100 || /\0/.test(query)) {
+          throw new ApiError(400, 'Bộ lọc lịch sử không hợp lệ.')
+        }
+        send(response, 200, await sentNotificationCampaigns(url.searchParams.get('hidden') === '1', page, kind, query))
       }
+      return
+    }
+    if (method === 'GET' && url.pathname === '/admin/notification-campaigns/stats') {
+      requireAdminSession(request)
+      send(response, 200, await notificationCampaignStats())
+      return
+    }
+    if (method === 'GET' && url.pathname === '/admin/notification-campaigns/recipient-count') {
+      requireAdminSession(request)
+      const audience = url.searchParams.get('audience')
+      const customerId = audience === 'customer' ? url.searchParams.get('customerId') : null
+      if (!validCampaignAudience(audience, customerId)) throw new ApiError(400, 'Đối tượng nhận không hợp lệ.')
+      send(response, 200, await countNotificationRecipients(audience, customerId))
       return
     }
     if (method === 'GET' && url.pathname === '/admin/notification-campaigns/customers') {
