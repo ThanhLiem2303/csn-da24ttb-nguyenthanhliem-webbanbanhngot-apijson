@@ -19,11 +19,13 @@ const sections = [
 export default function AdminStore({
   orders, cakes, catalogLoading, catalogError, salesCounts, refreshCatalog, busy, refreshOrders,
   customRequestsEnabled, loadCustomRequests, orderWorkflow, updateOrder, formatPrice, normalizeSearchText,
-  reviewsSupported, loadReviews, updateReview,
+  reviewsSupported, loadReviews, updateReview, initialTarget,
 }) {
-  const [section, setSection] = useState('overview')
-  const [orderFilters, setOrderFilters] = useState(defaultOrderFilters)
-  const [catalogFilters, setCatalogFilters] = useState(defaultCatalogFilters)
+  const [section, setSection] = useState(initialTarget?.section ?? 'overview')
+  const [orderFilters, setOrderFilters] = useState(() => initialTarget?.section === 'orders'
+    ? { ...defaultOrderFilters, query: initialTarget.id } : defaultOrderFilters)
+  const [catalogFilters, setCatalogFilters] = useState(() => initialTarget?.section === 'catalog'
+    ? { ...defaultCatalogFilters, query: initialTarget.id } : defaultCatalogFilters)
 
   const visibleSections = customRequestsEnabled ? [...sections, ['custom-requests', 'Bánh đặt riêng', '◇']] : sections
   const recent = [...orders].sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
@@ -70,6 +72,7 @@ export default function AdminStore({
         {section === 'orders' && (
           <AdminOrders
             orders={recent}
+            targetId={initialTarget?.section === 'orders' ? initialTarget.id : undefined}
             cakes={cakes}
             filters={orderFilters}
             defaultFilters={defaultOrderFilters}
@@ -83,15 +86,18 @@ export default function AdminStore({
           />
         )}
 
-        {section === 'custom-requests' && <AdminCustomRequests loadRequests={loadCustomRequests} />}
+        {section === 'custom-requests' && <AdminCustomRequests loadRequests={loadCustomRequests}
+          targetId={initialTarget?.section === 'custom-requests' ? initialTarget.id : undefined} />}
 
         {section === 'reviews' && (
-          <AdminReviews supported={reviewsSupported} loadReviews={loadReviews} updateReview={updateReview} normalizeSearchText={normalizeSearchText} />
+          <AdminReviews supported={reviewsSupported} loadReviews={loadReviews} updateReview={updateReview}
+            normalizeSearchText={normalizeSearchText} targetId={initialTarget?.section === 'reviews' ? initialTarget.id : undefined} />
         )}
 
         {section === 'catalog' && (
           <AdminCatalog
             cakes={cakes}
+            targetId={initialTarget?.section === 'catalog' ? initialTarget.id : undefined}
             salesCounts={salesCounts}
             filters={catalogFilters}
             setFilters={setCatalogFilters}

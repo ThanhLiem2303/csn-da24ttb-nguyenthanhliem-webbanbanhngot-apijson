@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ReviewDate, ReviewStars } from './ProductReviews.jsx'
 import { formatRating, ratingLevels, reviewTextLimit, summarizeReviews } from './reviewData.js'
 
-export default function AdminReviews({ supported, loadReviews, updateReview, normalizeSearchText }) {
+export default function AdminReviews({ supported, loadReviews, updateReview, normalizeSearchText, targetId }) {
   const [data, setData] = useState(null)
   const [query, setQuery] = useState('')
   const [stars, setStars] = useState('')
@@ -31,7 +31,7 @@ export default function AdminReviews({ supported, loadReviews, updateReview, nor
     (!stars || Number(stars) === review.rating) &&
     (!visibility || (visibility === 'hidden') === review.hidden) &&
     (!term || normalizeSearchText([review.customerName,review.cakeName,review.comment].join(' ')).includes(term))
-  )
+  ).sort((a, b) => Number(b.id === targetId) - Number(a.id === targetId))
 
   async function save(id, action, body) {
     if (saving) return
@@ -75,7 +75,7 @@ export default function AdminReviews({ supported, loadReviews, updateReview, nor
           {matched.length > 0 && (
             <ul className="admin-review-list">
               {matched.slice(0, limit).map(review => (
-                <li key={review.id}>
+                <li key={review.id} data-notification-target={review.id === targetId || undefined}>
                   <div className="admin-review-heading">
                     <div><strong>{review.customerName}</strong><small>{review.cakeName}</small></div>
                     <div><ReviewStars rating={review.rating} /><span> {review.rating}/5</span></div>

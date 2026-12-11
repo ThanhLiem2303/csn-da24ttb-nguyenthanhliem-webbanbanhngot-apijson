@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { getStock, isLowStock } from './inventory.js'
 
 const pageSize = 8
 const stockOptions = [
@@ -8,19 +9,15 @@ const stockOptions = [
   ['out', 'Hết hàng'],
 ]
 
-function getStock(cake) {
-  return Math.max(0, Number(cake.stock) || 0)
-}
-
-function CakeRow({ cake, sold, formatPrice }) {
+function CakeRow({ cake, sold, formatPrice, targeted }) {
   const stock = getStock(cake)
-  const status = stock === 0 ? 'out' : stock <= 3 ? 'low' : 'in'
+  const status = stock === 0 ? 'out' : isLowStock(cake) ? 'low' : 'in'
   const ingredients = Array.isArray(cake.ingredients) ? cake.ingredients : []
   const description = cake.detailDescription || cake.description
 
   return (
     <li>
-      <details className="admin-catalog-card">
+      <details className="admin-catalog-card" open={targeted || undefined}>
         <summary>
           <span className="admin-catalog-product">
             <span className="admin-list-thumb" aria-hidden="true">
@@ -62,7 +59,7 @@ function CakeRow({ cake, sold, formatPrice }) {
 }
 
 export default function AdminCatalog({
-  cakes, salesCounts, filters, defaultFilters, setFilters, loading, error, refreshCatalog, formatPrice, normalizeSearchText,
+  cakes, salesCounts, filters, defaultFilters, setFilters, loading, error, refreshCatalog, formatPrice, normalizeSearchText, targetId,
 }) {
   const [page, setPage] = useState(1)
   const heading = useRef(null)
@@ -71,14 +68,16 @@ export default function AdminCatalog({
   const counts = { all: cakes.length, in: 0, low: 0, out: 0 }
   const matching = cakes.filter(cake => {
     const stock = getStock(cake)
+    const low = isLowStock(cake)
     if (stock > 0) counts.in += 1
-    if (stock > 0 && stock <= 3) counts.low += 1
+    if (low) counts.low += 1
     if (stock === 0) counts.out += 1
 
     if (filters.stock === 'in' && stock === 0) return false
-    if (filters.stock === 'low' && (stock === 0 || stock > 3)) return false
+    if (filters.stock === 'low' && !low) return false
     if (filters.stock === 'out' && stock > 0) return false
     if (filters.category && filters.category !== cake.category) return false
+    if (query && query === normalizeSearchText(targetId)) return String(cake.id) === targetId
     return !query || normalizeSearchText([cake.name, cake.category, cake.id, `#${cake.id}`].join(' ')).includes(query)
   })
 
@@ -170,7 +169,8 @@ export default function AdminCatalog({
       {error && <p className="admin-store-empty" role="alert">{error}</p>}
       {displayed.length > 0 ? (
         <ul className="admin-catalog-products" aria-busy={loading}>
-          {displayed.map(cake => <CakeRow key={cake.id} cake={cake} sold={salesCounts[cake.id]} formatPrice={formatPrice} />)}
+          {displayed.map(cake => <CakeRow key={cake.id} cake={cake} sold={salesCounts[cake.id]}
+            formatPrice={formatPrice} targeted={filters.query === targetId && String(cake.id) === targetId} />)}
         </ul>
       ) : (
         !loading && !error && <p className="admin-store-empty">{cakes.length ? 'Không tìm thấy bánh phù hợp.' : 'Danh mục chưa có bánh nào.'}</p>

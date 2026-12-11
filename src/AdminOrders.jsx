@@ -91,7 +91,7 @@ function OrderCard({ order, cake, busy, orderWorkflow, updateOrder, formatPrice 
 }
 
 export default function AdminOrders({
-  orders, cakes, filters, defaultFilters, setFilters, busy, refreshOrders, orderWorkflow, updateOrder, formatPrice, normalizeSearchText,
+  orders, cakes, filters, defaultFilters, setFilters, busy, refreshOrders, orderWorkflow, updateOrder, formatPrice, normalizeSearchText, targetId,
 }) {
   const [page, setPage] = useState(1)
   const [datesOpen, setDatesOpen] = useState(Boolean(filters.from || filters.to))
@@ -116,6 +116,7 @@ export default function AdminOrders({
       if ((filters.from && day < filters.from) || (filters.to && day > filters.to)) return false
     }
     if (!query) return true
+    if (query === targetId) return order.id === targetId
     const items = (order.items ?? []).map(item => item.name)
     return normalizeSearchText([order.id, order.customer?.name, order.customer?.email, ...items].join(' ')).includes(query)
   })

@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ShopDialog } from './ShopActions.jsx'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import './NotificationCenter.css'
 
-const filters = [
+const customerFilters = [
   ['all', 'Tất cả', 'Chưa có thông báo nào.'],
   ['unread', 'Chưa đọc', 'Bạn đã đọc hết thông báo.'],
   ['order', 'Đơn hàng', 'Chưa có thông báo đơn hàng.'],
   ['offer', 'Ưu đãi', 'Chưa có thông báo ưu đãi.'],
+]
+const adminFilters = [
+  ...customerFilters.slice(0, 3),
+  ['stock', 'Kho hàng', 'Chưa có cảnh báo kho hàng.'],
+  ['review', 'Đánh giá', 'Chưa có thông báo đánh giá.'],
 ]
 
 const iconPaths = {
@@ -17,6 +21,11 @@ const iconPaths = {
   review: 'm12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5',
   checks: 'm2 12 4 4L16 6m-5 10 2 2L23 8',
+  bag: 'M5 8h14l2 13H3L5 8ZM9 9V6a3 3 0 0 1 6 0v3',
+  'package-check': 'M12 22 3 17V7l9-5 9 5v6M3 7l9 5 9-5M12 12v10M7.5 4.5l9 5M15 17l2 2 5-5',
+  chef: 'M7 14a4 4 0 1 1 .4-7.9 5 5 0 0 1 9.2 0A4 4 0 1 1 17 14v6H7v-6Zm0 3h10',
+  complete: 'M22 12a10 10 0 1 1-5-8.7M8 12l3 3 9-9',
+  cancel: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9l6 6m0-6-6 6',
 }
 
 function Icon({ name }) {
@@ -35,7 +44,97 @@ function timeLabel(date) {
   return fullTime.format(new Date(date))
 }
 
-export default function NotificationCenter({ token, refreshVersion, request, onSignIn, onOrder, onOffers }) {
+function NotificationPanel({ button, id, title, subtitle, onClose, children }) {
+  const panel = useRef(null)
+  const titleId = useId()
+
+  useLayoutEffect(() => {
+    const element = panel.current
+    const anchor = button.current
+    const mobile = window.matchMedia('(max-width: 600px)')
+    const dismiss = () => {
+      if (element.hasAttribute('popover')) element.hidePopover()
+      if (element.open) element.close()
+      element.removeAttribute('popover')
+    }
+    const position = () => {
+      if (mobile.matches) return
+      const rect = anchor.getBoundingClientRect()
+      const viewportWidth = document.documentElement.clientWidth
+      const width = Math.min(440, viewportWidth - 24)
+      const left = Math.min(viewportWidth - width - 12, Math.max(12, rect.left + rect.width / 2 - width / 2))
+      element.style.setProperty('--notification-left', left + 'px')
+      element.style.setProperty('--notification-top', rect.bottom + 12 + 'px')
+      element.style.setProperty('--notification-arrow', rect.left + rect.width / 2 - left + 'px')
+    }
+    const show = () => {
+      dismiss()
+      if (mobile.matches) element.showModal()
+      else {
+        position()
+        if (typeof element.showPopover === 'function') {
+          element.setAttribute('popover', 'manual')
+          element.showPopover()
+        } else {
+          element.show()
+        }
+      }
+      element.querySelector('.notification-close').focus()
+    }
+    const outside = event => {
+      if (!mobile.matches && !element.contains(event.target) && !anchor.contains(event.target)) onClose(false)
+    }
+    const escape = event => {
+      if (event.key === 'Escape' && !mobile.matches) {
+        event.preventDefault()
+        onClose()
+      }
+    }
+    show()
+    mobile.addEventListener('change', show)
+    window.addEventListener('resize', position)
+    window.addEventListener('scroll', position, { passive: true })
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      dismiss()
+      mobile.removeEventListener('change', show)
+      window.removeEventListener('resize', position)
+      window.removeEventListener('scroll', position)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [button, onClose])
+
+  return (
+    <dialog ref={panel} id={id} className="notification-dialog" aria-labelledby={titleId}
+      onCancel={event => { event.preventDefault(); onClose() }}
+      onClick={event => { if (event.target === event.currentTarget && event.currentTarget.open) onClose() }}>
+      <div className="notification-panel-content">
+        <header className="notification-heading">
+          <span className="notification-icon"><Icon name="bell" /></span>
+          <div><h2 id={titleId}>{title}</h2><p>{subtitle}</p></div>
+          <button type="button" className="notification-close" aria-label="Đóng thông báo" onClick={() => onClose()}>×</button>
+        </header>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+function NotificationState({ title, children }) {
+  return <div className="notification-state notification-empty">
+    <span className="notification-illustration"><Icon name="bell" /></span>
+    <strong>{title}</strong>
+    {children}
+  </div>
+}
+
+export default function NotificationCenter({
+  token, role, restoreError, refreshVersion, request, onAdminSelect, onSignIn, onOrder, onOffers,
+}) {
+  const admin = role === 'admin'
+  const filters = admin ? adminFilters : customerFilters
   const [open, setOpen] = useState(false)
   const [filter, setFilter] = useState('all')
   const [data, setData] = useState(null)
@@ -45,6 +144,8 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
   const pending = useRef(null)
   const unreadIds = useRef(null)
   const filterGroup = useRef(null)
+  const button = useRef(null)
+  const panelId = useId()
 
   const sync = useCallback(async (suffix = '', method = 'GET') => {
     if (!token || pending.current?.mutation || (method === 'GET' && pending.current)) return false
@@ -54,7 +155,8 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
     pending.current = { controller, mutation }
     if (mutation) setBusy(true)
     try {
-      const next = await request('/notifications' + suffix, { method, token, signal: controller.signal })
+      const path = admin ? '/admin/notifications' : '/notifications'
+      const next = await request(path + suffix, { method, token, signal: controller.signal })
       if (controller.signal.aborted) return false
       if (!Array.isArray(next?.items) || !Number.isInteger(next.unreadCount)) {
         throw new Error('Dữ liệu thông báo không hợp lệ.')
@@ -67,7 +169,13 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
       return true
     } catch (failure) {
       if (!controller.signal.aborted) {
-        setError(failure.status === 401 ? 'Phiên đăng nhập đã hết hạn.' :
+        const denied = failure.status === 401 || failure.status === 403
+        if (denied) {
+          setData(null)
+          unreadIds.current = null
+        }
+        setError(denied
+          ? (admin ? 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.' : 'Phiên đăng nhập đã hết hạn.') :
           mutation ? 'Không thể cập nhật thông báo. Vui lòng thử lại.' :
           'Không thể tải thông báo. Vui lòng thử lại.')
       }
@@ -78,7 +186,7 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
         if (mutation) setBusy(false)
       }
     }
-  }, [request, token])
+  }, [admin, request, token])
 
   useEffect(() => {
     if (!token) return
@@ -98,14 +206,16 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
     return () => window.clearTimeout(refresh)
   }, [sync, refreshVersion])
 
-  function close() {
+  const close = useCallback((restoreFocus = true) => {
     setOpen(false)
-  }
+    if (restoreFocus) requestAnimationFrame(() => button.current?.focus())
+  }, [])
 
   async function select(item) {
     if (!item.read && !(await sync('/' + item.id, 'POST'))) return
-    close()
-    if (item.type === 'offer') onOffers()
+    close(false)
+    if (admin) onAdminSelect(item.target)
+    else if (item.type === 'offer') onOffers()
     else onOrder(item.orderId)
   }
 
@@ -122,28 +232,40 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
   return (
     <>
       <button
+        ref={button}
         className="header-search header-notifications"
         type="button"
         aria-label={unreadCount ? `Thông báo, ${unreadCount} chưa đọc` : 'Thông báo'}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => { setOpen(true); setFilter('all'); void sync() }}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => { if (open) close(); else { setOpen(true); setFilter('all'); void sync() } }}
       >
         <span key={ring} className={ring ? 'notification-ring' : undefined}><Icon name="bell" /></span>
         {unreadCount > 0 && <span className="notification-badge" aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </button>
       {open && (
-        <ShopDialog className="notification-dialog" onClose={close}
-          title={<span className="notification-title"><span className="notification-icon"><Icon name="bell" /></span>Thông báo</span>}>
-          {!token ? (
+        <NotificationPanel id={panelId} button={button} onClose={close}
+          title={admin ? 'Thông báo quản trị' : 'Thông báo'}
+          subtitle={admin ? 'Cập nhật hoạt động cửa hàng' : 'Cập nhật mới nhất từ Góc Ngọt'}>
+          {admin && !token ? (
+            <p className="notification-state">Đăng nhập lại bằng phiên quản trị để xem thông báo cửa hàng.</p>
+          ) : role === 'restoring' ? (
             <div className="notification-state">
-              <p>Đăng nhập để xem thông báo của bạn.</p>
-              <button type="button" className="button" onClick={() => { close(); onSignIn() }}>Đăng nhập</button>
+              {restoreError ? <>
+                <p role="alert">{restoreError}</p>
+                <button type="button" className="notification-primary" onClick={() => { close(false); onSignIn() }}>Mở tài khoản</button>
+              </> : <p role="status">Đang kiểm tra phiên đăng nhập…</p>}
             </div>
+          ) : role === 'guest' ? (
+            <NotificationState title="Đừng bỏ lỡ điều ngọt ngào!">
+              <p>Đăng nhập để theo dõi đơn hàng, nhận ưu đãi và những cập nhật mới nhất từ Góc Ngọt.</p>
+              <button type="button" className="notification-primary" onClick={() => { close(false); onSignIn() }}>Đăng nhập ngay</button>
+            </NotificationState>
           ) : (
             <>
               <div className="notification-toolbar">
-                <div ref={filterGroup} className="notification-filters" role="group" aria-label="Lọc thông báo">
+                <div ref={filterGroup} className="notification-filters" role="group" aria-label="Lọc thông báo" data-admin={admin}>
                   {filters.map(([id, label]) => (
                     <button type="button" key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>
                   ))}
@@ -162,17 +284,22 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
                 </div>
               )}
               {!data && !error && <p role="status" className="notification-state notification-loading">Đang tải thông báo…</p>}
-              {data && !visible.length && <p className="notification-state">{filters.find(([id]) => id === filter)[2]}</p>}
+              {data && !visible.length && <NotificationState title="Chưa có thông báo">
+                <p>{filter === 'all'
+                  ? (admin ? 'Các hoạt động của cửa hàng sẽ xuất hiện tại đây.' : 'Thông tin đơn hàng, ưu đãi và cập nhật từ Góc Ngọt sẽ xuất hiện tại đây.')
+                  : filters.find(([id]) => id === filter)[2]}</p>
+              </NotificationState>}
               {visible.length > 0 && (
                 <ul className="notification-list" aria-label="Danh sách thông báo" aria-busy={busy}>
                   {visible.map(item => (
                     <li key={item.id} className={item.read ? '' : 'is-unread'}>
                       <button type="button" className="notification-item" disabled={busy} onClick={() => void select(item)}>
-                        <span className="notification-icon"><Icon name={item.icon} /></span>
+                        <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
                         <span className="notification-copy">
                           <strong>{item.title}</strong>
                           <span>{item.message}</span>
                           <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>{timeLabel(item.createdAt)}</time>
+                          {admin && <span className="notification-action">Xem chi tiết →</span>}
                         </span>
                         {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
                       </button>
@@ -184,7 +311,7 @@ export default function NotificationCenter({ token, refreshVersion, request, onS
               )}
             </>
           )}
-        </ShopDialog>
+        </NotificationPanel>
       )}
     </>
   )

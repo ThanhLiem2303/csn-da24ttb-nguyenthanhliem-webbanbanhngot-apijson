@@ -233,7 +233,7 @@ export function PromotionsDialog({ cakes, formatPrice, supported, couponCode, no
   )
 }
 
-export function AdminCustomRequests({ loadRequests }) {
+export function AdminCustomRequests({ loadRequests, targetId }) {
   const [reload, setReload] = useState(0)
   const [result, setResult] = useState(null)
 
@@ -254,8 +254,9 @@ export function AdminCustomRequests({ loadRequests }) {
       {!result && <p className="admin-store-empty" role="status">Đang tải yêu cầu…</p>}
       {result?.error && <p className="form-error" role="alert">{result.error}</p>}
       {result?.requests?.length === 0 && <p className="admin-store-empty">Chưa có yêu cầu đặt bánh.</p>}
-      {result?.requests?.slice().reverse().map(request => (
-        <article className="admin-custom-request" key={request.id}>
+      {result?.requests?.slice().reverse()
+        .sort((a, b) => Number(b.id === targetId) - Number(a.id === targetId)).map(request => (
+        <article className="admin-custom-request" key={request.id} data-notification-target={request.id === targetId || undefined}>
           <header>
             <strong>{request.type} · {request.size}</strong>
             <span>Nhận ngày {request.pickupDate.split('-').reverse().join('/')}</span>

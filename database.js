@@ -25,6 +25,7 @@ export const pool = new Pool({
 
 export async function prepareNotifications() {
   await pool.query(`
+    SELECT pg_advisory_xact_lock(604721);
     CREATE TABLE IF NOT EXISTS public.notification_receipts (
       user_id text NOT NULL,
       event_id text NOT NULL,
@@ -32,28 +33,76 @@ export async function prepareNotifications() {
       deleted_at timestamptz,
       PRIMARY KEY (user_id, event_id)
     );
-    ALTER TABLE public.notification_receipts ENABLE ROW LEVEL SECURITY
+    ALTER TABLE public.notification_receipts ENABLE ROW LEVEL SECURITY;
+    CREATE TABLE IF NOT EXISTS public.admin_notification_receipts
+      (LIKE public.notification_receipts INCLUDING ALL);
+    ALTER TABLE public.admin_notification_receipts ENABLE ROW LEVEL SECURITY;
+    CREATE TABLE IF NOT EXISTS public.admin_stock_observations (
+      id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      product_id text NOT NULL,
+      name text NOT NULL,
+      stock integer NOT NULL,
+      state text NOT NULL CHECK (state IN ('in', 'low', 'out')),
+      created_at timestamptz NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS admin_stock_observations_product_idx
+      ON public.admin_stock_observations (product_id, id DESC);
+    ALTER TABLE public.admin_stock_observations ENABLE ROW LEVEL SECURITY
   `)
 }
 
-export async function notificationReceipts(userId) {
+export async function notificationReceipts(userId, admin = false) {
+  const table = admin ? 'admin_notification_receipts' : 'notification_receipts'
   const { rows } = await pool.query(`
     SELECT event_id AS id, read_at, deleted_at
-    FROM public.notification_receipts WHERE user_id = $1
+    FROM public.${table} WHERE user_id = $1
   `, [userId])
   return new Map(rows.map(row => [row.id, row]))
 }
 
-export async function updateNotificationReceipts(userId, ids, deleted) {
+export async function updateNotificationReceipts(userId, ids, deleted, admin = false) {
   if (!ids.length) return
+  const table = admin ? 'admin_notification_receipts' : 'notification_receipts'
   await pool.query(`
-    INSERT INTO public.notification_receipts AS receipt (user_id, event_id, read_at, deleted_at)
-    SELECT $1, event.id, NOW(), CASE WHEN $3::boolean THEN NOW() END
+    INSERT INTO public.${table} AS receipt (user_id, event_id, read_at, deleted_at)
+    SELECT DISTINCT $1::text, event.id, NOW(), CASE WHEN $3::boolean THEN NOW() END
     FROM unnest($2::text[]) AS event(id)
     ON CONFLICT (user_id, event_id) DO UPDATE SET
       read_at = COALESCE(receipt.read_at, EXCLUDED.read_at),
       deleted_at = COALESCE(receipt.deleted_at, EXCLUDED.deleted_at)
   `, [userId, ids, deleted])
+}
+
+export async function recordAdminStock(products) {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    await client.query('LOCK TABLE public.admin_stock_observations IN SHARE ROW EXCLUSIVE MODE')
+    await client.query(`
+      INSERT INTO public.admin_stock_observations (product_id, name, stock, state)
+      SELECT product.id, product.name, product.stock, product.state
+      FROM jsonb_to_recordset($1::jsonb) AS product(id text, name text, stock integer, state text)
+      LEFT JOIN LATERAL (
+        SELECT state FROM public.admin_stock_observations
+        WHERE product_id = product.id ORDER BY id DESC LIMIT 1
+      ) AS previous ON TRUE
+      WHERE product.state IS DISTINCT FROM previous.state
+    `, [JSON.stringify(products)])
+    await client.query('COMMIT')
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+export async function adminStockEvents() {
+  const { rows } = await pool.query(`
+    SELECT id::text, product_id AS "productId", name, stock, state, created_at AS "createdAt"
+    FROM public.admin_stock_observations WHERE state IN ('low', 'out')
+  `)
+  return rows
 }
 pool.on('error', (error) => {
   console.error('Lỗi kết nối PostgreSQL:', error.message)

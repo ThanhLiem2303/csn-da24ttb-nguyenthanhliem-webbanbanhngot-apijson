@@ -10,8 +10,12 @@ import {
   prepareNotifications,
   notificationReceipts,
   updateNotificationReceipts,
+  recordAdminStock,
+  adminStockEvents,
 } from './database.js'
-import { notificationEvents } from './notifications.js'
+import { adminNotificationEvents, notificationEvents } from './notifications.js'
+import { getStock, isLowStock } from './src/inventory.js'
+import { isRetiredCake } from './src/retiredCakes.js'
 import { createServer } from 'node:http'
 import {
   randomBytes,
@@ -251,9 +255,8 @@ function orderResponse(order) {
   }
 }
 
-async function listNotifications(user) {
-  const events = notificationEvents(user, store.orders)
-  const receipts = await notificationReceipts(user.id)
+async function listNotifications(events, recipient, admin) {
+  const receipts = await notificationReceipts(recipient, admin)
   const items = events.filter(event => !receipts.get(event.id)?.deleted_at)
     .map(event => ({ ...event, read: Boolean(receipts.get(event.id)?.read_at) }))
   return { items, unreadCount: items.filter(item => !item.read).length }
@@ -556,27 +559,35 @@ if (token) {
       send(response, 200, { customCakeRequests: true, offers: true, reviews: true })
       return
     }
-    if (method === 'GET' && url.pathname === '/notifications') {
-      send(response, 200, await listNotifications(await authenticatedUser(request)))
-      return
-    }
-    if (method === 'POST' && url.pathname === '/notifications/read-all') {
-      const user = await authenticatedUser(request)
-      const items = notificationEvents(user, store.orders)
-      await updateNotificationReceipts(user.id, items.map(item => item.id), false)
-      send(response, 200, await listNotifications(user))
-      return
-    }
-    const notificationMatch = url.pathname.match(/^\/notifications\/([\w:-]+)$/)
-    if (notificationMatch && (method === 'POST' || method === 'DELETE')) {
-      const user = await authenticatedUser(request)
-      const id = notificationMatch[1]
-      if (!notificationEvents(user, store.orders).some(item => item.id === id)) {
-        throw new ApiError(404, 'Không tìm thấy thông báo.')
+    const notificationMatch = url.pathname.match(/^(\/admin)?\/notifications(?:\/([\w:-]+))?$/)
+    if (notificationMatch) {
+      const [, adminPrefix, id] = notificationMatch
+      const admin = Boolean(adminPrefix)
+      const list = method === 'GET' && !id
+      const readAll = method === 'POST' && id === 'read-all'
+      const updateOne = id && id !== 'read-all' && (method === 'POST' || method === 'DELETE')
+      if (list || readAll || updateOne) {
+        let recipient, events
+        if (admin) {
+          requireAdminSession(request)
+          recipient = 'store'
+          const stock = await adminStockEvents()
+          events = adminNotificationEvents(store, stock)
+        } else {
+          const user = await authenticatedUser(request)
+          recipient = user.id
+          events = notificationEvents(user, store.orders)
+        }
+        if (updateOne && !events.some(item => item.id === id)) {
+          throw new ApiError(404, 'Không tìm thấy thông báo.')
+        }
+        if (!list) {
+          const ids = readAll ? events.map(item => item.id) : [id]
+          await updateNotificationReceipts(recipient, ids, method === 'DELETE', admin)
+        }
+        send(response, 200, await listNotifications(events, recipient, admin))
+        return
       }
-      await updateNotificationReceipts(user.id, [id], method === 'DELETE')
-      send(response, 200, await listNotifications(user))
-      return
     }
     if (method === 'POST' && url.pathname === '/custom-cake-requests') {
       const user = await authenticatedUser(request)
@@ -714,6 +725,13 @@ async function start() {
 
  await testConnection()
  await prepareNotifications()
+ await recordAdminStock(cakes.filter(cake => !isRetiredCake(cake.id)).map(cake => {
+   const stock = getStock(cake)
+   return {
+     id: String(cake.id), name: cake.name, stock: Math.trunc(stock),
+     state: stock === 0 ? 'out' : isLowStock(cake) ? 'low' : 'in',
+   }
+ }))
  await cleanupExpiredSessions()
 store = await loadStore()
 console.info('Đã tải dữ liệu từ Supabase.')

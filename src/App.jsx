@@ -290,6 +290,7 @@ function App() {
   const [accountError, setAccountError] = useState('')
   const [accountLoading, setAccountLoading] = useState(false)
   const [adminModalOpen, setAdminModalOpen] = useState(false)
+  const [adminInitialTarget, setAdminInitialTarget] = useState(null)
   const [adminKey, setAdminKey] = useState('')
   const [adminToken, setAdminToken] = useState(() => readSessionToken(ADMIN_SESSION_STORAGE_KEY))
   const [adminUser, setAdminUser] = useState(null)
@@ -303,6 +304,8 @@ function App() {
   const loadAdminReviews = useCallback(signal => apiRequest('/admin/reviews', {
     token: adminToken, adminKey: legacyAdminKey, signal,
   }), [adminToken, legacyAdminKey])
+  const notificationRole = adminUser ? 'admin' : adminToken ? 'restoring' :
+    demoUser && sessionToken ? 'customer' : sessionToken ? 'restoring' : 'guest'
   const [showAdminKey, setShowAdminKey] = useState(false)
   const [adminOrders, setAdminOrders] = useState([])
   const [orderWorkflow, setOrderWorkflow] = useState(null)
@@ -811,7 +814,8 @@ const visibleCakes = filteredCakes.slice(
       setOrderSubmitting(false)
     }
   }
-  function openAdminModal() {
+  function openAdminModal(target) {
+    setAdminInitialTarget(target?.section ? target : null)
     setResumeShopDialog('')
     setAccountModalOpen(false)
     setAdminModalOpen(true)
@@ -1256,11 +1260,17 @@ const visibleCakes = filteredCakes.slice(
               <span className="cake-search-icon" aria-hidden="true" />
             </button>
             <NotificationCenter
-              key={demoUser ? sessionToken : 'guest'}
-              token={demoUser ? sessionToken : ''}
+              key={`${notificationRole}:${notificationRole === 'admin' ? adminToken : notificationRole === 'customer' ? sessionToken : ''}`}
+              role={notificationRole}
+              restoreError={adminRestoreError}
+              token={notificationRole === 'admin' ? adminToken : notificationRole === 'customer' ? sessionToken : ''}
               refreshVersion={notificationVersion}
               request={apiRequest}
-              onSignIn={openAccountModal}
+              onAdminSelect={target => {
+                if (target.section === 'offers') openShopDialog('offers')
+                else openAdminModal(target)
+              }}
+              onSignIn={() => { setAccountMode('login'); openAccountModal() }}
               onOrder={showCustomerOrders}
               onOffers={() => openShopDialog('offers')}
             />
@@ -2065,6 +2075,7 @@ const visibleCakes = filteredCakes.slice(
             )}
             {adminUser && (
               <AdminStore
+                initialTarget={adminInitialTarget}
                 orders={adminOrders}
                 cakes={cakes}
                 catalogLoading={loading}

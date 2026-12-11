@@ -6,7 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 COPY server.js database.js notifications.js db.json prod-ca-2021.crt ./
-COPY src/shopOffers.js src/orderFlow.js src/reviewData.js ./src/
+COPY src/shopOffers.js src/orderFlow.js src/reviewData.js src/inventory.js src/retiredCakes.js ./src/
 
 ENV NODE_ENV=production
 ENV PORT=3000
