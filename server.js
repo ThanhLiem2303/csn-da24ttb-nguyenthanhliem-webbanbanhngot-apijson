@@ -7,7 +7,11 @@ import {
   findSession,
   deleteSession,
   cleanupExpiredSessions,
+  prepareNotifications,
+  notificationReceipts,
+  updateNotificationReceipts,
 } from './database.js'
+import { notificationEvents } from './notifications.js'
 import { createServer } from 'node:http'
 import {
   randomBytes,
@@ -245,6 +249,14 @@ function orderResponse(order) {
     statusHistory: getOrderHistory(order),
     customer: order.customer,
   }
+}
+
+async function listNotifications(user) {
+  const events = notificationEvents(user, store.orders)
+  const receipts = await notificationReceipts(user.id)
+  const items = events.filter(event => !receipts.get(event.id)?.deleted_at)
+    .map(event => ({ ...event, read: Boolean(receipts.get(event.id)?.read_at) }))
+  return { items, unreadCount: items.filter(item => !item.read).length }
 }
 
 function publicReview({ id, author, rating, comment, createdAt, reply }) {
@@ -497,7 +509,7 @@ if (origin && allowedOrigins.includes(origin)) {
     response.setHeader('Access-Control-Allow-Origin', origin)
     response.setHeader('Vary', 'Origin')
   }
-  response.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+  response.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
   response.setHeader(
     'Access-Control-Allow-Headers',
     'Authorization, Content-Type, X-Admin-Key'
@@ -542,6 +554,28 @@ if (token) {
     }
     if (method === 'GET' && url.pathname === '/shop/features') {
       send(response, 200, { customCakeRequests: true, offers: true, reviews: true })
+      return
+    }
+    if (method === 'GET' && url.pathname === '/notifications') {
+      send(response, 200, await listNotifications(await authenticatedUser(request)))
+      return
+    }
+    if (method === 'POST' && url.pathname === '/notifications/read-all') {
+      const user = await authenticatedUser(request)
+      const items = notificationEvents(user, store.orders)
+      await updateNotificationReceipts(user.id, items.map(item => item.id), false)
+      send(response, 200, await listNotifications(user))
+      return
+    }
+    const notificationMatch = url.pathname.match(/^\/notifications\/([\w:-]+)$/)
+    if (notificationMatch && (method === 'POST' || method === 'DELETE')) {
+      const user = await authenticatedUser(request)
+      const id = notificationMatch[1]
+      if (!notificationEvents(user, store.orders).some(item => item.id === id)) {
+        throw new ApiError(404, 'Không tìm thấy thông báo.')
+      }
+      await updateNotificationReceipts(user.id, [id], method === 'DELETE')
+      send(response, 200, await listNotifications(user))
       return
     }
     if (method === 'POST' && url.pathname === '/custom-cake-requests') {
@@ -679,6 +713,7 @@ async function start() {
   cakes = database.cakes
 
  await testConnection()
+ await prepareNotifications()
  await cleanupExpiredSessions()
 store = await loadStore()
 console.info('Đã tải dữ liệu từ Supabase.')

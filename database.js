@@ -22,6 +22,39 @@ export const pool = new Pool({
   connectionTimeoutMillis: 30000,
   idleTimeoutMillis: 30000
 })
+
+export async function prepareNotifications() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS public.notification_receipts (
+      user_id text NOT NULL,
+      event_id text NOT NULL,
+      read_at timestamptz,
+      deleted_at timestamptz,
+      PRIMARY KEY (user_id, event_id)
+    );
+    ALTER TABLE public.notification_receipts ENABLE ROW LEVEL SECURITY
+  `)
+}
+
+export async function notificationReceipts(userId) {
+  const { rows } = await pool.query(`
+    SELECT event_id AS id, read_at, deleted_at
+    FROM public.notification_receipts WHERE user_id = $1
+  `, [userId])
+  return new Map(rows.map(row => [row.id, row]))
+}
+
+export async function updateNotificationReceipts(userId, ids, deleted) {
+  if (!ids.length) return
+  await pool.query(`
+    INSERT INTO public.notification_receipts AS receipt (user_id, event_id, read_at, deleted_at)
+    SELECT $1, event.id, NOW(), CASE WHEN $3::boolean THEN NOW() END
+    FROM unnest($2::text[]) AS event(id)
+    ON CONFLICT (user_id, event_id) DO UPDATE SET
+      read_at = COALESCE(receipt.read_at, EXCLUDED.read_at),
+      deleted_at = COALESCE(receipt.deleted_at, EXCLUDED.deleted_at)
+  `, [userId, ids, deleted])
+}
 pool.on('error', (error) => {
   console.error('Lỗi kết nối PostgreSQL:', error.message)
 })

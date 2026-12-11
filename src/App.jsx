@@ -7,6 +7,7 @@ import AdminStore from './AdminStore.jsx'
 import ProductDetails from './ProductDetails.jsx'
 import { ReviewRating } from './ProductReviews.jsx'
 import CakeSearch from './CakeSearch.jsx'
+import NotificationCenter from './NotificationCenter.jsx'
 import CatalogSidebar from './CatalogSidebar.jsx'
 import { CustomCakeDialog, PromotionsDialog } from './ShopActions.jsx'
 import { CustomerAccountMenu, CustomerOrders, OrderSuccessDialog } from './CustomerOrders.jsx'
@@ -276,6 +277,7 @@ function App() {
   const [accountMode, setAccountMode] = useState('login')
   const [visibleAccountPasswords, setVisibleAccountPasswords] = useState({})
   const [sessionToken, setSessionToken] = useState(readSessionToken)
+  const [notificationVersion, setNotificationVersion] = useState(0)
   const loadCustomerOrders = useCallback(async signal => {
     const [orders, capabilities] = await Promise.all([
       apiRequest('/orders/mine', { token: sessionToken, signal }),
@@ -621,10 +623,12 @@ const visibleCakes = filteredCakes.slice(
     setShopDialog('history')
   }
 
-  function cancelCustomerOrder(orderId, reason) {
-    return apiRequest(`/orders/${encodeURIComponent(orderId)}/cancel`, {
+  async function cancelCustomerOrder(orderId, reason) {
+    const order = await apiRequest(`/orders/${encodeURIComponent(orderId)}/cancel`, {
       method: 'POST', token: sessionToken, body: JSON.stringify({ reason }),
     })
+    setNotificationVersion(value => value + 1)
+    return order
   }
 
   function reorderCustomerItems(order) {
@@ -798,6 +802,7 @@ const visibleCakes = filteredCakes.slice(
       setCouponFeedback('')
       closeOrderPreview()
       setLastPlacedOrder(order)
+      setNotificationVersion(value => value + 1)
       setShopDialog('order-success')
     } catch (error) {
       console.error('Không tạo được đơn demo:', error)
@@ -1250,6 +1255,15 @@ const visibleCakes = filteredCakes.slice(
             >
               <span className="cake-search-icon" aria-hidden="true" />
             </button>
+            <NotificationCenter
+              key={demoUser ? sessionToken : 'guest'}
+              token={demoUser ? sessionToken : ''}
+              refreshVersion={notificationVersion}
+              request={apiRequest}
+              onSignIn={openAccountModal}
+              onOrder={showCustomerOrders}
+              onOffers={() => openShopDialog('offers')}
+            />
             <button
               className="header-cart"
               type="button"
