@@ -1,0 +1,127 @@
+.campaign-manager {
+  display: grid;
+  gap: 14px;
+}
+
+.campaign-manager :is(h3, h4, h5, p) {
+  margin: 0;
+}
+
+.campaign-card,
+.campaign-history-item {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #ead2dc;
+  border-radius: 14px;
+  background: #fffaf7;
+  overflow-wrap: anywhere;
+}
+
+.campaign-form,
+.campaign-form label,
+.campaign-preview {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.campaign-form :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #dcbaca;
+  border-radius: 8px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+
+.campaign-form textarea {
+  resize: vertical;
+}
+
+.campaign-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 9px;
+}
+
+.campaign-actions,
+.campaign-history-heading,
+.campaign-reach,
+.campaign-recipient {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.campaign-actions {
+  justify-content: flex-end;
+}
+
+.campaign-preview p {
+  white-space: pre-wrap;
+}
+
+.campaign-search {
+  display: grid;
+  gap: 4px;
+  max-height: 168px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-search button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: #f6e7ee;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.campaign-search button:hover {
+  background: #eed4e0;
+}
+
+.campaign-history-item {
+  background: #fbf2f6;
+}
+
+.campaign-history-item time,
+.campaign-card small {
+  color: #74545f;
+  font-size: 13px;
+}
+
+.campaign-history-item progress {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--shop-pink-strong);
+}
+
+.campaign-reach,
+.campaign-confirm {
+  font-size: 13px;
+}
+
+.campaign-confirm > p {
+  margin-bottom: 8px;
+}
+
+.campaign-hidden {
+  width: fit-content;
+}

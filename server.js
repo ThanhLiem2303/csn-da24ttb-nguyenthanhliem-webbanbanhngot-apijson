@@ -12,10 +12,16 @@ import {
   updateNotificationReceipts,
   recordAdminStock,
   adminStockEvents,
+  createNotificationCampaign,
+  findNotificationCustomers,
+  sentNotificationCampaigns,
+  updateNotificationCampaign,
+  customerNotificationCampaigns,
 } from './database.js'
 import { adminNotificationEvents, notificationEvents } from './notifications.js'
 import { getStock, isLowStock } from './src/inventory.js'
 import { isRetiredCake } from './src/retiredCakes.js'
+import { campaignTypes, campaignAudiences, campaignLimits } from './src/notificationCampaign.js'
 import { createServer } from 'node:http'
 import {
   randomBytes,
@@ -255,11 +261,33 @@ function orderResponse(order) {
   }
 }
 
-async function listNotifications(events, recipient, admin) {
+async function listNotifications(events, recipient, admin, observedAt) {
   const receipts = await notificationReceipts(recipient, admin)
   const items = events.filter(event => !receipts.get(event.id)?.deleted_at)
     .map(event => ({ ...event, read: Boolean(receipts.get(event.id)?.read_at) }))
-  return { items, unreadCount: items.filter(item => !item.read).length }
+  return { items, unreadCount: items.filter(item => !item.read).length, observedAt }
+}
+
+const campaignIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+async function sendNotificationCampaign(request) {
+  const body = await readJson(request, 8192)
+  const { id, kind, audience } = body ?? {}
+  const title = typeof body?.title === 'string' ? body.title.trim() : ''
+  const message = typeof body?.message === 'string' ? body.message.trim() : ''
+  const customerId = audience === 'customer' ? body.customerId : null
+  if (typeof id !== 'string' || !campaignIdPattern.test(id) ||
+      typeof kind !== 'string' || !Object.hasOwn(campaignTypes, kind) ||
+      typeof audience !== 'string' || !Object.hasOwn(campaignAudiences, audience) ||
+      !title || title.length > campaignLimits.title || !message || message.length > campaignLimits.message ||
+      /\0/.test(title + message) ||
+      (audience === 'customer' && (typeof customerId !== 'string' || !/^[\w-]{1,100}$/.test(customerId)))) {
+    throw new ApiError(400, 'Vui lòng kiểm tra tiêu đề, nội dung, loại và người nhận thông báo.')
+  }
+  const result = await createNotificationCampaign({ id, title, message, kind, audience, customerId })
+  if (result.conflict) throw new ApiError(409, 'Mã gửi này đã được dùng cho nội dung khác.')
+  if (result.empty) throw new ApiError(422, 'Không tìm thấy khách hàng phù hợp để gửi.')
+  return result
 }
 
 function publicReview({ id, author, rating, comment, createdAt, reply }) {
@@ -559,6 +587,35 @@ if (token) {
       send(response, 200, { customCakeRequests: true, offers: true, reviews: true })
       return
     }
+    if (url.pathname === '/admin/notification-campaigns' && (method === 'GET' || method === 'POST')) {
+      requireAdminSession(request)
+      if (method === 'POST') {
+        const result = await sendNotificationCampaign(request)
+        send(response, result.replay ? 200 : 201, result)
+      } else {
+        const page = Number(url.searchParams.get('page') ?? 1)
+        if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new ApiError(400, 'Số trang không hợp lệ.')
+        send(response, 200, await sentNotificationCampaigns(url.searchParams.get('hidden') === '1', page))
+      }
+      return
+    }
+    if (method === 'GET' && url.pathname === '/admin/notification-campaigns/customers') {
+      requireAdminSession(request)
+      const query = (url.searchParams.get('q') ?? '').trim()
+      if (query.length > 100 || /\0/.test(query)) throw new ApiError(400, 'Từ khóa tìm kiếm không hợp lệ.')
+      send(response, 200, query.length >= 2 ? await findNotificationCustomers(query) : [])
+      return
+    }
+    const campaignMatch = url.pathname.match(/^\/admin\/notification-campaigns\/([\w-]+)\/(hide|revoke)$/)
+    if (method === 'POST' && campaignMatch) {
+      requireAdminSession(request)
+      const [, id, action] = campaignMatch
+      if (!campaignIdPattern.test(id) || !(await updateNotificationCampaign(id, action))) {
+        throw new ApiError(404, 'Không tìm thấy thông báo đã gửi.')
+      }
+      send(response, 200, { ok: true })
+      return
+    }
     const notificationMatch = url.pathname.match(/^(\/admin)?\/notifications(?:\/([\w:-]+))?$/)
     if (notificationMatch) {
       const [, adminPrefix, id] = notificationMatch
@@ -568,6 +625,7 @@ if (token) {
       const updateOne = id && id !== 'read-all' && (method === 'POST' || method === 'DELETE')
       if (list || readAll || updateOne) {
         let recipient, events
+        const observedAt = new Date().toISOString()
         if (admin) {
           requireAdminSession(request)
           recipient = 'store'
@@ -576,7 +634,14 @@ if (token) {
         } else {
           const user = await authenticatedUser(request)
           recipient = user.id
-          events = notificationEvents(user, store.orders)
+          const campaigns = await customerNotificationCampaigns(recipient)
+          events = [...notificationEvents(user, store.orders), ...campaigns.map(campaign => {
+            const { label: category, type, icon } = campaignTypes[campaign.kind]
+            return {
+              ...campaign, id: 'campaign:' + campaign.id, category, type, icon, campaign: true,
+              createdAt: new Date(campaign.createdAt).toISOString(),
+            }
+          })].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
         }
         if (updateOne && !events.some(item => item.id === id)) {
           throw new ApiError(404, 'Không tìm thấy thông báo.')
@@ -585,7 +650,7 @@ if (token) {
           const ids = readAll ? events.map(item => item.id) : [id]
           await updateNotificationReceipts(recipient, ids, method === 'DELETE', admin)
         }
-        send(response, 200, await listNotifications(events, recipient, admin))
+        send(response, 200, await listNotifications(events, recipient, admin, observedAt))
         return
       }
     }

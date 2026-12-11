@@ -25,7 +25,7 @@ export function notificationEvents(user, orders, now = Date.now()) {
       events.push({
         id: `order:${order.id}:${status}`, type: 'order', icon: orderIcons[status],
         title: orderTitles[status], message: `Đơn ${orderNumber}. ${orderStatuses[status].description}`,
-        createdAt: at, orderId: order.id,
+        createdAt: at, orderId: order.id, orderStatus: order.status,
       })
       if (status === 'completed') {
         events.push({
@@ -59,13 +59,13 @@ export function adminNotificationEvents(store, stockEvents, now = Date.now()) {
     events.push({
       id: `new-order:${order.id}`, type: 'order', icon: 'bag',
       title: 'Có đơn hàng mới', message: `Khách vừa đặt đơn #${order.id}.`,
-      createdAt: order.createdAt, target,
+      createdAt: order.createdAt, target, orderStatus: order.status,
     })
     const cancelledAt = order.cancelledAt || getOrderHistory(order).find(entry => entry.status === 'cancelled')?.at
     if (cancelledAt) events.push({
       id: `cancelled-order:${order.id}`, type: 'order', icon: 'cancel',
       title: 'Khách hàng đã hủy đơn', message: `Đơn #${order.id} đã được hủy.`,
-      createdAt: cancelledAt, target,
+      createdAt: cancelledAt, target, orderStatus: order.status,
     })
   }
   for (const request of store.customRequests) {

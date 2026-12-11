@@ -304,6 +304,9 @@ function App() {
   const loadAdminReviews = useCallback(signal => apiRequest('/admin/reviews', {
     token: adminToken, adminKey: legacyAdminKey, signal,
   }), [adminToken, legacyAdminKey])
+  const requestCampaigns = useCallback((path, options) => apiRequest(path, {
+    ...options, token: adminToken,
+  }), [adminToken])
   const notificationRole = adminUser ? 'admin' : adminToken ? 'restoring' :
     demoUser && sessionToken ? 'customer' : sessionToken ? 'restoring' : 'guest'
   const [showAdminKey, setShowAdminKey] = useState(false)
@@ -916,6 +919,7 @@ const visibleCakes = filteredCakes.slice(
       setAdminOrders((orders) =>
         orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order))
       )
+      setNotificationVersion(value => value + 1)
       if (updatedOrder.status === 'completed') {
         try {
           setSalesCounts(await refreshSalesCounts())
@@ -2076,6 +2080,7 @@ const visibleCakes = filteredCakes.slice(
             {adminUser && (
               <AdminStore
                 initialTarget={adminInitialTarget}
+                requestCampaigns={adminToken ? requestCampaigns : undefined}
                 orders={adminOrders}
                 cakes={cakes}
                 catalogLoading={loading}

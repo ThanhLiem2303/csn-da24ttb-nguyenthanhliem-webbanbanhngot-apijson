@@ -10,7 +10,8 @@
 }
 
 .header-notifications svg,
-.notification-dialog svg {
+.notification-dialog svg,
+.notification-toast svg {
   width: 21px;
   height: 21px;
   fill: none;
@@ -95,6 +96,12 @@
 
 .notification-heading {
   align-items: flex-start;
+}
+
+.notification-heading,
+.notification-toolbar,
+.notification-footer {
+  flex: 0 0 auto;
 }
 
 .notification-heading h2 {
@@ -211,13 +218,54 @@
   opacity: .6;
 }
 
+.notification-feed {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: min(75px, 22dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #d9a9bc transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .notification-feed {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .notification-feed::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .notification-feed::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: #d9a9bc;
+  }
+}
+
+.notification-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 3px 4px;
+  color: #79545e;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.notification-group h3::after {
+  flex: 1;
+  height: 1px;
+  background: #e9c8d6;
+  content: '';
+}
+
 .notification-list {
   display: grid;
   gap: 8px;
-  min-height: 70px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-color: #d9a9bc transparent;
   margin: 0;
   padding: 3px;
   list-style: none;
@@ -257,9 +305,18 @@
 }
 
 .notification-copy > span,
-.notification-copy time {
+.notification-copy time,
+.notification-copy small {
   color: #73565f;
   font-size: 13px;
+}
+
+.notification-copy > span {
+  white-space: pre-wrap;
+}
+
+.notification-copy small {
+  font-size: 11px;
 }
 
 .notification-copy time {
@@ -269,6 +326,17 @@
 .notification-copy strong {
   font-size: 14px;
   line-height: 1.35;
+}
+
+.notification-row-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+}
+
+.notification-row-heading strong {
+  color: #50372f;
 }
 
 .notification-copy .notification-action {
@@ -388,6 +456,97 @@
   background: var(--wine-dark);
 }
 
+.notification-footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e9c8d6;
+}
+
+.notification-footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 6px;
+  border: 1px solid #d9a9bc;
+  border-radius: 10px;
+  background: transparent;
+  color: #913957;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.notification-footer button:hover {
+  background: #f5e5ec;
+}
+
+.notification-footer button:last-child {
+  border-color: transparent;
+  background: var(--shop-pink-strong);
+  color: #fff;
+}
+
+.notification-footer button:last-child:hover {
+  background: var(--wine-dark);
+}
+
+.notification-footer svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.notification-toast-region {
+  position: fixed;
+  z-index: 1000;
+  inset: auto 18px max(18px, env(safe-area-inset-bottom)) auto;
+  width: min(360px, calc(100% - 36px));
+  pointer-events: none;
+}
+
+.notification-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #e9c8d6;
+  border-radius: 15px;
+  background: #fffaf7;
+  box-shadow: 0 8px 30px rgb(79 39 54 / 16%);
+  color: #50372f;
+  animation: notification-enter 220ms ease-out both;
+  pointer-events: auto;
+}
+
+.notification-toast-copy {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-toast-copy span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.notification-toast-copy time,
+.notification-toast-copy span {
+  color: #79545e;
+  font-size: 12px;
+}
+
 @media (max-width: 600px) {
   .notification-dialog {
     inset: auto 0 0;
@@ -406,6 +565,11 @@
   .notification-panel-content {
     max-height: min(518px, calc(100dvh - 26px));
     padding-bottom: max(18px, env(safe-area-inset-bottom));
+  }
+
+  .notification-toast-region {
+    inset: max(8px, env(safe-area-inset-top)) 8px auto auto;
+    width: min(340px, calc(100% - 16px));
   }
 }
 
@@ -427,6 +591,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .notification-ring,
+  .notification-toast,
   .notification-dialog:popover-open,
   .notification-dialog[open] {
     animation: none;

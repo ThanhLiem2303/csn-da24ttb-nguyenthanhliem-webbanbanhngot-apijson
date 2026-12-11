@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { OrderStatus } from './CustomerOrders.jsx'
+import { vietnamToday } from './shopOffers.js'
 import './NotificationCenter.css'
 
 const customerFilters = [
@@ -26,6 +29,9 @@ const iconPaths = {
   chef: 'M7 14a4 4 0 1 1 .4-7.9 5 5 0 0 1 9.2 0A4 4 0 1 1 17 14v6H7v-6Zm0 3h10',
   complete: 'M22 12a10 10 0 1 1-5-8.7M8 12l3 3 9-9',
   cancel: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9l6 6m0-6-6 6',
+  heart: 'M12 21 3.6 12.7a5.3 5.3 0 0 1 7.5-7.5l.9.9.9-.9a5.3 5.3 0 0 1 7.5 7.5L12 21Z',
+  manage: 'M4 5h16v14H4zM8 9h8m-8 4h8m-8 3h4',
+  send: 'm3 10 18-7-7 18-3-8-8-3Zm8 3 10-10',
 }
 
 function Icon({ name }) {
@@ -34,6 +40,7 @@ function Icon({ name }) {
 
 const relativeTime = new Intl.RelativeTimeFormat('vi', { numeric: 'always' })
 const fullTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' })
+const clockTime = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' })
 
 function timeLabel(date) {
   const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(date)) / 60000))
@@ -42,6 +49,47 @@ function timeLabel(date) {
   if (minutes < 1440) return relativeTime.format(-Math.floor(minutes / 60), 'hour')
   if (minutes < 10080) return relativeTime.format(-Math.floor(minutes / 1440), 'day')
   return fullTime.format(new Date(date))
+}
+
+function displayMessage(item) {
+  const orderId = item.orderId || (item.target?.section === 'orders' && item.target.id)
+  if (!orderId || orderId.length <= 12) return item.message
+  return item.message.replace('#' + orderId, '#' + orderId.slice(0, 6) + '…' + orderId.slice(-4))
+}
+
+function groupNotifications(items) {
+  const now = Date.now()
+  const today = vietnamToday(now)
+  const yesterday = vietnamToday(now - 86400000)
+  const groups = [
+    { title: 'Hôm nay', items: [] },
+    { title: 'Hôm qua', showClock: true, items: [] },
+    { title: 'Trước đó', items: [] },
+  ]
+  for (const item of items) {
+    const day = vietnamToday(Date.parse(item.createdAt))
+    groups[day === today ? 0 : day === yesterday ? 1 : 2].items.push(item)
+  }
+  return groups.filter(group => group.items.length)
+}
+
+function NotificationToast({ item, onClose }) {
+  return createPortal(
+    <div className="notification-toast-region">
+      <div role="status" aria-live="polite">
+        {item && <div className="notification-toast">
+          <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
+          <div className="notification-toast-copy">
+            <strong>{item.title}</strong>
+            <span>{displayMessage(item)}</span>
+            <time dateTime={item.createdAt}>{timeLabel(item.createdAt)}</time>
+          </div>
+          <button type="button" className="notification-close" onClick={onClose} aria-label="Đóng thông báo nổi">×</button>
+        </div>}
+      </div>
+    </div>,
+    document.body,
+  )
 }
 
 function NotificationPanel({ button, id, title, subtitle, onClose, children }) {
@@ -130,6 +178,32 @@ function NotificationState({ title, children }) {
   </div>
 }
 
+function NotificationRow({ item, admin, busy, showClock, onSelect, onRemove }) {
+  const message = displayMessage(item)
+  return (
+    <li className={item.read ? '' : 'is-unread'}>
+      <button type="button" className="notification-item" disabled={busy} onClick={() => void onSelect(item)}>
+        <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
+        <span className="notification-copy">
+          <span className="notification-row-heading">
+            <strong>{item.title}</strong>
+            {item.orderStatus && <OrderStatus status={item.orderStatus} />}
+          </span>
+          <span title={message !== item.message ? item.message : undefined}>{message}</span>
+          {item.category && <small>{item.category}</small>}
+          <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>
+            {showClock ? clockTime.format(new Date(item.createdAt)) : timeLabel(item.createdAt)}
+          </time>
+          {admin && <span className="notification-action">Xem chi tiết →</span>}
+        </span>
+        {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
+      </button>
+      <button type="button" className="notification-delete" disabled={busy} onClick={() => void onRemove(item)}
+        aria-label={`Xóa thông báo: ${item.title}`} title="Xóa thông báo"><Icon name="trash" /></button>
+    </li>
+  )
+}
+
 export default function NotificationCenter({
   token, role, restoreError, refreshVersion, request, onAdminSelect, onSignIn, onOrder, onOffers,
 }) {
@@ -141,8 +215,9 @@ export default function NotificationCenter({
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [ring, setRing] = useState(0)
+  const [toast, setToast] = useState(null)
   const pending = useRef(null)
-  const unreadIds = useRef(null)
+  const observed = useRef(null)
   const filterGroup = useRef(null)
   const button = useRef(null)
   const panelId = useId()
@@ -161,9 +236,20 @@ export default function NotificationCenter({
       if (!Array.isArray(next?.items) || !Number.isInteger(next.unreadCount)) {
         throw new Error('Dữ liệu thông báo không hợp lệ.')
       }
-      const ids = next.items.filter(item => !item.read).map(item => item.id)
-      if (unreadIds.current && ids.some(id => !unreadIds.current.has(id))) setRing(value => value + 1)
-      unreadIds.current = new Set(ids)
+      const snapshot = observed.current
+      if (!snapshot) {
+        observed.current = { since: Date.parse(next.observedAt) || Date.now(), ids: new Set(next.items.map(item => item.id)) }
+      } else {
+        const newest = next.items.find(item => !item.read && !snapshot.ids.has(item.id) &&
+          Date.parse(item.createdAt) > snapshot.since)
+        for (const item of next.items) snapshot.ids.add(item.id)
+        if (newest) {
+          setRing(value => value + 1)
+          setToast(newest)
+        } else {
+          setToast(current => current && next.items.some(item => item.id === current.id && !item.read) ? current : null)
+        }
+      }
       setData(next)
       setError('')
       return true
@@ -172,7 +258,8 @@ export default function NotificationCenter({
         const denied = failure.status === 401 || failure.status === 403
         if (denied) {
           setData(null)
-          unreadIds.current = null
+          setToast(null)
+          observed.current = null
         }
         setError(denied
           ? (admin ? 'Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.' : 'Phiên đăng nhập đã hết hạn.') :
@@ -206,6 +293,12 @@ export default function NotificationCenter({
     return () => window.clearTimeout(refresh)
   }, [sync, refreshVersion])
 
+  useEffect(() => {
+    if (!toast) return
+    const timeout = window.setTimeout(() => setToast(null), 6000)
+    return () => window.clearTimeout(timeout)
+  }, [toast])
+
   const close = useCallback((restoreFocus = true) => {
     setOpen(false)
     if (restoreFocus) requestAnimationFrame(() => button.current?.focus())
@@ -213,6 +306,10 @@ export default function NotificationCenter({
 
   async function select(item) {
     if (!item.read && !(await sync('/' + item.id, 'POST'))) return
+    if (item.campaign) {
+      if (filter === 'unread') filterGroup.current?.querySelector('[aria-pressed="true"]')?.focus()
+      return
+    }
     close(false)
     if (admin) onAdminSelect(item.target)
     else if (item.type === 'offer') onOffers()
@@ -223,6 +320,11 @@ export default function NotificationCenter({
     if (await sync('/' + item.id, 'DELETE')) {
       filterGroup.current?.querySelector('[aria-pressed="true"]')?.focus()
     }
+  }
+
+  function openCampaigns(view) {
+    close(false)
+    onAdminSelect({ section: 'notifications', view })
   }
 
   const unreadCount = data?.unreadCount ?? 0
@@ -244,6 +346,7 @@ export default function NotificationCenter({
         <span key={ring} className={ring ? 'notification-ring' : undefined}><Icon name="bell" /></span>
         {unreadCount > 0 && <span className="notification-badge" aria-hidden="true">{unreadCount > 99 ? '99+' : unreadCount}</span>}
       </button>
+      {token && <NotificationToast item={toast} onClose={() => setToast(null)} />}
       {open && (
         <NotificationPanel id={panelId} button={button} onClose={close}
           title={admin ? 'Thông báo quản trị' : 'Thông báo'}
@@ -277,38 +380,33 @@ export default function NotificationCenter({
                   </button>
                 </div>
               </div>
-              {error && (
-                <div className="notification-state">
-                  <p role="alert">{error}</p>
-                  <button type="button" className="button" onClick={() => void sync()}>Tải lại</button>
-                </div>
-              )}
-              {!data && !error && <p role="status" className="notification-state notification-loading">Đang tải thông báo…</p>}
-              {data && !visible.length && <NotificationState title="Chưa có thông báo">
-                <p>{filter === 'all'
-                  ? (admin ? 'Các hoạt động của cửa hàng sẽ xuất hiện tại đây.' : 'Thông tin đơn hàng, ưu đãi và cập nhật từ Góc Ngọt sẽ xuất hiện tại đây.')
-                  : filters.find(([id]) => id === filter)[2]}</p>
-              </NotificationState>}
-              {visible.length > 0 && (
-                <ul className="notification-list" aria-label="Danh sách thông báo" aria-busy={busy}>
-                  {visible.map(item => (
-                    <li key={item.id} className={item.read ? '' : 'is-unread'}>
-                      <button type="button" className="notification-item" disabled={busy} onClick={() => void select(item)}>
-                        <span className="notification-icon" data-icon={item.icon}><Icon name={item.icon} /></span>
-                        <span className="notification-copy">
-                          <strong>{item.title}</strong>
-                          <span>{item.message}</span>
-                          <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>{timeLabel(item.createdAt)}</time>
-                          {admin && <span className="notification-action">Xem chi tiết →</span>}
-                        </span>
-                        {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
-                      </button>
-                      <button type="button" className="notification-delete" disabled={busy} onClick={() => void remove(item)}
-                        aria-label={`Xóa thông báo: ${item.title}`} title="Xóa thông báo"><Icon name="trash" /></button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <div className="notification-feed" aria-busy={busy}>
+                {error && (
+                  <div className="notification-state">
+                    <p role="alert">{error}</p>
+                    <button type="button" className="button" onClick={() => void sync()}>Tải lại</button>
+                  </div>
+                )}
+                {!data && !error && <p role="status" className="notification-state notification-loading">Đang tải thông báo…</p>}
+                {data && !visible.length && <NotificationState title="Chưa có thông báo">
+                  <p>{filter === 'all'
+                    ? (admin ? 'Các hoạt động của cửa hàng sẽ xuất hiện tại đây.' : 'Thông tin đơn hàng, ưu đãi và cập nhật từ Góc Ngọt sẽ xuất hiện tại đây.')
+                    : filters.find(([id]) => id === filter)[2]}</p>
+                </NotificationState>}
+                {groupNotifications(visible).map(group => (
+                  <section className="notification-group" key={group.title} aria-label={group.title}>
+                    <h3>{group.title}</h3>
+                    <ul className="notification-list">
+                      {group.items.map(item => <NotificationRow key={item.id} item={item} admin={admin} busy={busy} showClock={group.showClock}
+                        onSelect={select} onRemove={remove} />)}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              {admin && <footer className="notification-footer" aria-label="Tác vụ thông báo">
+                <button type="button" onClick={() => openCampaigns('history')}><Icon name="manage" />Quản lý thông báo</button>
+                <button type="button" onClick={() => openCampaigns('compose')}><Icon name="send" />Gửi thông báo</button>
+              </footer>}
             </>
           )}
         </NotificationPanel>

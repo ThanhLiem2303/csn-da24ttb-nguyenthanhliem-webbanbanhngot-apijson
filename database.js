@@ -47,7 +47,28 @@ export async function prepareNotifications() {
     );
     CREATE INDEX IF NOT EXISTS admin_stock_observations_product_idx
       ON public.admin_stock_observations (product_id, id DESC);
-    ALTER TABLE public.admin_stock_observations ENABLE ROW LEVEL SECURITY
+    ALTER TABLE public.admin_stock_observations ENABLE ROW LEVEL SECURITY;
+    CREATE TABLE IF NOT EXISTS public.notification_campaigns (
+      id uuid PRIMARY KEY,
+      title text NOT NULL CHECK (length(title) BETWEEN 1 AND 100),
+      message text NOT NULL CHECK (length(message) BETWEEN 1 AND 800),
+      kind text NOT NULL CHECK (kind IN ('promotion', 'product', 'care', 'general')),
+      audience text NOT NULL CHECK (audience IN ('all', 'buyers', 'customer')),
+      customer_id text,
+      sent_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+      hidden_at timestamptz,
+      revoked_at timestamptz,
+      CHECK ((audience = 'customer') = (customer_id IS NOT NULL))
+    );
+    CREATE TABLE IF NOT EXISTS public.notification_campaign_recipients (
+      campaign_id uuid NOT NULL REFERENCES public.notification_campaigns (id),
+      user_id text NOT NULL,
+      PRIMARY KEY (campaign_id, user_id)
+    );
+    CREATE INDEX IF NOT EXISTS notification_campaign_recipients_user_idx
+      ON public.notification_campaign_recipients (user_id, campaign_id);
+    ALTER TABLE public.notification_campaigns ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE public.notification_campaign_recipients ENABLE ROW LEVEL SECURITY
   `)
 }
 
@@ -65,12 +86,112 @@ export async function updateNotificationReceipts(userId, ids, deleted, admin = f
   const table = admin ? 'admin_notification_receipts' : 'notification_receipts'
   await pool.query(`
     INSERT INTO public.${table} AS receipt (user_id, event_id, read_at, deleted_at)
-    SELECT DISTINCT $1::text, event.id, NOW(), CASE WHEN $3::boolean THEN NOW() END
+    SELECT DISTINCT $1::text, event.id,
+      CASE WHEN NOT $3::boolean THEN NOW() END,
+      CASE WHEN $3::boolean THEN NOW() END
     FROM unnest($2::text[]) AS event(id)
     ON CONFLICT (user_id, event_id) DO UPDATE SET
-      read_at = COALESCE(receipt.read_at, EXCLUDED.read_at),
+      read_at = CASE WHEN receipt.deleted_at IS NULL
+        THEN COALESCE(receipt.read_at, EXCLUDED.read_at) ELSE receipt.read_at END,
       deleted_at = COALESCE(receipt.deleted_at, EXCLUDED.deleted_at)
   `, [userId, ids, deleted])
+}
+
+export async function createNotificationCampaign(campaign) {
+  const { id, title, message, kind, audience, customerId } = campaign
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const inserted = await client.query(`
+      INSERT INTO public.notification_campaigns (id, title, message, kind, audience, customer_id)
+      VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING
+      RETURNING sent_at
+    `, [id, title, message, kind, audience, customerId])
+    if (!inserted.rowCount) {
+      const { rows: [saved] } = await client.query(`
+        SELECT title, message, kind, audience, customer_id, sent_at,
+          (SELECT count(*)::int FROM public.notification_campaign_recipients WHERE campaign_id = $1) AS recipients
+        FROM public.notification_campaigns WHERE id = $1
+      `, [id])
+      const sameContent = saved.title === title && saved.message === message && saved.kind === kind &&
+        saved.audience === audience && saved.customer_id === customerId
+      await client.query('COMMIT')
+      return sameContent ? { id, sentAt: saved.sent_at, recipientCount: saved.recipients, replay: true } : { conflict: true }
+    }
+    const recipients = await client.query(`
+      INSERT INTO public.notification_campaign_recipients (campaign_id, user_id)
+      SELECT $1, customer.id FROM public.users AS customer
+      WHERE $2::text = 'all'
+        OR ($2::text = 'customer' AND customer.id = $3::text)
+        OR ($2::text = 'buyers' AND EXISTS (
+          SELECT 1 FROM public.orders WHERE user_id = customer.id AND status = 'completed'
+        ))
+    `, [id, audience, customerId])
+    if (!recipients.rowCount) {
+      await client.query('ROLLBACK')
+      return { empty: true }
+    }
+    await client.query('COMMIT')
+    return { id, sentAt: inserted.rows[0].sent_at, recipientCount: recipients.rowCount }
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
+export async function findNotificationCustomers(query) {
+  const { rows } = await pool.query(`
+    SELECT id, name, email FROM public.users
+    WHERE strpos(lower(name), lower($1)) > 0 OR strpos(lower(email), lower($1)) > 0
+    ORDER BY name, id LIMIT 20
+  `, [query])
+  return rows
+}
+
+export async function sentNotificationCampaigns(hidden, page) {
+  const { rows } = await pool.query(`
+    SELECT campaign.id, campaign.title, campaign.kind, campaign.audience,
+      campaign.sent_at AS "sentAt", campaign.revoked_at AS "revokedAt",
+      customer.name AS "customerName", customer.email AS "customerEmail",
+      counts.recipients AS "recipientCount", counts.read AS "readCount",
+      COALESCE(round(counts.read * 100.0 / NULLIF(counts.recipients, 0), 1), 0)::float8 AS "readRate"
+    FROM (
+      SELECT * FROM public.notification_campaigns
+      WHERE (hidden_at IS NOT NULL) = $1
+      ORDER BY sent_at DESC, id DESC LIMIT 21 OFFSET $2
+    ) AS campaign
+    LEFT JOIN public.users AS customer ON customer.id = campaign.customer_id
+    CROSS JOIN LATERAL (
+      SELECT count(*)::int AS recipients, count(receipt.read_at)::int AS read
+      FROM public.notification_campaign_recipients AS recipient
+      LEFT JOIN public.notification_receipts AS receipt
+        ON receipt.user_id = recipient.user_id AND receipt.event_id = 'campaign:' || recipient.campaign_id::text
+      WHERE recipient.campaign_id = campaign.id
+    ) AS counts
+    ORDER BY campaign.sent_at DESC, campaign.id DESC
+  `, [hidden, (page - 1) * 20])
+  return { items: rows.slice(0, 20), hasMore: rows.length > 20 }
+}
+
+export async function updateNotificationCampaign(id, action) {
+  const column = action === 'hide' ? 'hidden_at' : 'revoked_at'
+  const result = await pool.query(`
+    UPDATE public.notification_campaigns
+    SET ${column} = COALESCE(${column}, clock_timestamp()) WHERE id = $1
+  `, [id])
+  return result.rowCount > 0
+}
+
+export async function customerNotificationCampaigns(userId) {
+  const { rows } = await pool.query(`
+    SELECT campaign.id, campaign.title, campaign.message, campaign.kind, campaign.sent_at AS "createdAt"
+    FROM public.notification_campaign_recipients AS recipient
+    JOIN public.notification_campaigns AS campaign ON campaign.id = recipient.campaign_id
+    WHERE recipient.user_id = $1 AND campaign.revoked_at IS NULL
+  `, [userId])
+  return rows
 }
 
 export async function recordAdminStock(products) {

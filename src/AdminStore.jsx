@@ -3,6 +3,7 @@ import AdminOverview from './AdminOverview.jsx'
 import AdminOrders from './AdminOrders.jsx'
 import AdminCatalog from './AdminCatalog.jsx'
 import AdminReviews from './AdminReviews.jsx'
+import AdminNotificationCampaigns from './AdminNotificationCampaigns.jsx'
 import { AdminCustomRequests } from './ShopActions.jsx'
 
 const defaultOrderFilters = { status: 'all', query: '', sort: 'newest', from: '', to: '' }
@@ -19,7 +20,7 @@ const sections = [
 export default function AdminStore({
   orders, cakes, catalogLoading, catalogError, salesCounts, refreshCatalog, busy, refreshOrders,
   customRequestsEnabled, loadCustomRequests, orderWorkflow, updateOrder, formatPrice, normalizeSearchText,
-  reviewsSupported, loadReviews, updateReview, initialTarget,
+  reviewsSupported, loadReviews, updateReview, initialTarget, requestCampaigns,
 }) {
   const [section, setSection] = useState(initialTarget?.section ?? 'overview')
   const [orderFilters, setOrderFilters] = useState(() => initialTarget?.section === 'orders'
@@ -27,7 +28,11 @@ export default function AdminStore({
   const [catalogFilters, setCatalogFilters] = useState(() => initialTarget?.section === 'catalog'
     ? { ...defaultCatalogFilters, query: initialTarget.id } : defaultCatalogFilters)
 
-  const visibleSections = customRequestsEnabled ? [...sections, ['custom-requests', 'Bánh đặt riêng', '◇']] : sections
+  const visibleSections = [
+    ...sections,
+    ...(customRequestsEnabled ? [['custom-requests', 'Bánh đặt riêng', '◇']] : []),
+    ...(requestCampaigns ? [['notifications', 'Thông báo', '🔔']] : []),
+  ]
   const recent = [...orders].sort((first, second) => Date.parse(second.createdAt) - Date.parse(first.createdAt))
 
   function openOrders(status = 'all', query = '') {
@@ -93,6 +98,9 @@ export default function AdminStore({
           <AdminReviews supported={reviewsSupported} loadReviews={loadReviews} updateReview={updateReview}
             normalizeSearchText={normalizeSearchText} targetId={initialTarget?.section === 'reviews' ? initialTarget.id : undefined} />
         )}
+
+        {section === 'notifications' && requestCampaigns && <AdminNotificationCampaigns request={requestCampaigns}
+          initialView={initialTarget?.section === 'notifications' ? initialTarget.view : undefined} />}
 
         {section === 'catalog' && (
           <AdminCatalog
