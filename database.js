@@ -336,7 +336,7 @@ export async function loadStore() {
       orders: orders.rows.map(order => ({
         ...normalize(order),
         total: Number(order.total),
-        subtotal: Number(order.subtotal),
+        subtotal: order.subtotal == null ? null : Number(order.subtotal),
         discount: Number(order.discount),
         items: items.rows
           .filter(item => item.orderId === order.id)

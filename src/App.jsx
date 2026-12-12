@@ -13,6 +13,7 @@ import { CustomCakeDialog, PromotionsDialog } from './ShopActions.jsx'
 import { CustomerAccountMenu, CustomerOrders, OrderSuccessDialog } from './CustomerOrders.jsx'
 import { quoteOffers, saleRates } from './shopOffers.js'
 import { isRetiredCake } from './retiredCakes.js'
+import { getCakeLimit, getCartQuantity } from './inventory.js'
 
 const API_URL =
   import.meta.env.VITE_API_URL || 'https://goc-ngot-bakery-api.onrender.com'
@@ -70,21 +71,18 @@ function cartLineKey(item) {
   return JSON.stringify([String(item.id), item.note || ''])
 }
 
+async function loadReorderCatalog(signal) {
+  const catalog = await apiRequest('/cakes', { signal, cache: 'no-store' })
+  if (!Array.isArray(catalog)) throw new Error('Danh mục bánh không hợp lệ.')
+  return catalog.filter(cake => !isRetiredCake(cake.id))
+}
+
 function mergeCartLine(cart, product) {
   const key = cartLineKey(product)
   const existing = cart.find(item => cartLineKey(item) === key)
   return existing
     ? cart.map(item => item === existing ? { ...item, quantity: item.quantity + product.quantity } : item)
     : [...cart, product]
-}
-
-function getCartQuantity(cart, id) {
-  return cart.reduce((total, item) => String(item.id) === String(id) ? total + item.quantity : total, 0)
-}
-
-function getCakeLimit(cake) {
-  const stock = Number(cake.stock)
-  return Number.isInteger(stock) ? Math.min(20, Math.max(0, stock)) : 0
 }
 
 function formatPrice(price) {
@@ -278,6 +276,9 @@ function App() {
   const [visibleAccountPasswords, setVisibleAccountPasswords] = useState({})
   const [sessionToken, setSessionToken] = useState(readSessionToken)
   const [notificationVersion, setNotificationVersion] = useState(0)
+  const [reopenNotifications, setReopenNotifications] = useState(0)
+  const loadCustomerOrder = useCallback((id, signal) =>
+    apiRequest('/orders/mine/' + encodeURIComponent(id), { token: sessionToken, signal }), [sessionToken])
   const loadCustomerOrders = useCallback(async signal => {
     const [orders, capabilities] = await Promise.all([
       apiRequest('/orders/mine', { token: sessionToken, signal }),
@@ -637,29 +638,15 @@ const visibleCakes = filteredCakes.slice(
     return order
   }
 
-  function reorderCustomerItems(order) {
-    let updatedCart = cart
-    let added = 0
-    let skipped = 0
-    for (const item of order.items || []) {
-      const cake = cakes.find(entry => String(entry.id) === String(item.cakeId))
-      const requested = Number(item.quantity)
-      if (!Number.isInteger(requested) || requested < 1) continue
-      const available = cake ? Math.max(0, getCakeLimit(cake) - getCartQuantity(updatedCart, cake.id)) : 0
-      const quantity = Math.min(requested, available)
-      if (quantity > 0) {
-        const note = typeof item.note === 'string' ? item.note.trim().slice(0, 200) : ''
-        updatedCart = mergeCartLine(updatedCart, { ...cake, quantity, note })
-        added += quantity
-      }
-      skipped += requested - quantity
-    }
-    if (!added) return loading ? 'Đang tải danh mục bánh. Bạn hãy thử lại sau.' : 'Các món trong đơn này hiện không còn đủ hàng để thêm vào giỏ.'
-    setCart(updatedCart)
+  function reorderCustomerItems(products) {
+    const byId = new Map(products.map(item => [String(item.id), item]))
+    setCart(current => products.reduce(mergeCartLine, current.map(item => {
+      const latest = byId.get(String(item.id))
+      return latest ? { ...item, price: latest.price, stock: latest.stock } : item
+    })))
     setShopDialog('')
     setCartModalOpen(true)
-    setMessage(skipped ? `Đã thêm ${added} chiếc vào giỏ. ${skipped} chiếc hiện không đủ hàng.` : `Đã thêm ${added} chiếc vào giỏ theo giá hiện tại.`)
-    return ''
+    setMessage('Đã thêm các món đã chọn vào giỏ theo giá hiện tại.')
   }
 
   function closeAccountModal() {
@@ -1188,6 +1175,7 @@ const visibleCakes = filteredCakes.slice(
     writeSessionToken(SESSION_STORAGE_KEY, '')
     setDemoUser(null)
     setSessionToken('')
+    setHighlightedOrderId('')
     setAccountError('')
     setAccountMode('login')
     setAccountModalOpen(false)
@@ -1244,10 +1232,10 @@ const visibleCakes = filteredCakes.slice(
               Giới thiệu
             </button>
             <button
-              className={shopDialog === 'history' ? 'is-active' : ''}
+              className={shopDialog === 'lookup' ? 'is-active' : ''}
               type="button"
               aria-haspopup="dialog"
-              onClick={() => showCustomerOrders()}
+              onClick={() => { setHighlightedOrderId(''); setShopDialog('lookup') }}
             >
               Tra cứu đơn
             </button>
@@ -1269,13 +1257,14 @@ const visibleCakes = filteredCakes.slice(
               restoreError={adminRestoreError}
               token={notificationRole === 'admin' ? adminToken : notificationRole === 'customer' ? sessionToken : ''}
               refreshVersion={notificationVersion}
+              reopenVersion={reopenNotifications}
               request={apiRequest}
               onAdminSelect={target => {
                 if (target.section === 'offers') openShopDialog('offers')
                 else openAdminModal(target)
               }}
               onSignIn={() => { setAccountMode('login'); openAccountModal() }}
-              onOrder={showCustomerOrders}
+              onOrder={orderId => { setHighlightedOrderId(orderId); setShopDialog('order-detail') }}
               onOffers={() => openShopDialog('offers')}
             />
             <button
@@ -2113,15 +2102,21 @@ const visibleCakes = filteredCakes.slice(
         />
       )}
 
-      {shopDialog === 'history' && (
+      {['history', 'lookup', 'order-detail'].includes(shopDialog) && (
         <CustomerOrders
+          key={`${sessionToken}:${shopDialog}:${highlightedOrderId}`}
+          mode={shopDialog}
           signedIn={Boolean(sessionToken && demoUser)}
           loadOrders={loadCustomerOrders}
+          loadOrder={loadCustomerOrder}
+          loadCatalog={loadReorderCatalog}
+          cart={cart}
           cancelOrder={cancelCustomerOrder}
           submitReview={submitCustomerReview}
           cakes={cakes}
           formatPrice={formatPrice}
           highlightedOrderId={highlightedOrderId}
+          onViewHistory={showCustomerOrders}
           onReorder={reorderCustomerItems}
           onSignIn={() => {
             if (sessionToken && demoUser) {
@@ -2129,9 +2124,12 @@ const visibleCakes = filteredCakes.slice(
               setSessionToken('')
               setDemoUser(null)
             }
-            signInForShop('history')
+            signInForShop(shopDialog)
           }}
-          onClose={() => setShopDialog('')}
+          onClose={() => {
+            setShopDialog('')
+            if (shopDialog === 'order-detail' && sessionToken && demoUser) setReopenNotifications(value => value + 1)
+          }}
         />
       )}
 

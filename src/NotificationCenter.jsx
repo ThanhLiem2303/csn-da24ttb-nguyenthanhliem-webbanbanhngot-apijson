@@ -219,7 +219,7 @@ function NotificationRow({ item, admin, busy, showClock, onSelect, onRemove }) {
 }
 
 export default function NotificationCenter({
-  token, role, restoreError, refreshVersion, request, onAdminSelect, onSignIn, onOrder, onOffers,
+  token, role, restoreError, refreshVersion, reopenVersion, request, onAdminSelect, onSignIn, onOrder, onOffers,
 }) {
   const admin = role === 'admin'
   const filters = admin ? adminFilters : customerFilters
@@ -232,6 +232,7 @@ export default function NotificationCenter({
   const [toast, setToast] = useState(null)
   const pending = useRef(null)
   const observed = useRef(null)
+  const lastReopen = useRef(reopenVersion)
   const filterGroup = useRef(null)
   const button = useRef(null)
   const panelId = useId()
@@ -306,6 +307,18 @@ export default function NotificationCenter({
     const refresh = window.setTimeout(() => void sync(), 0)
     return () => window.clearTimeout(refresh)
   }, [sync, refreshVersion])
+
+  useEffect(() => {
+    if (lastReopen.current === reopenVersion) return
+    const timer = window.setTimeout(() => {
+      lastReopen.current = reopenVersion
+      if (role === 'customer') {
+        setOpen(true)
+        void sync()
+      }
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [reopenVersion, role, sync])
 
   useEffect(() => {
     if (!toast) return

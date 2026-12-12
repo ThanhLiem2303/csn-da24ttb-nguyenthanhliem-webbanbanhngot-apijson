@@ -1,4 +1,5 @@
 import './StoreFooter.css'
+import { storeEmail } from './storeContact.js'
 
 const heartPath = 'M12 21C9 19 2 13.5 2 8.7A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 22 8.7c0 4.8-7 10.3-10 12.3Z'
 
@@ -80,12 +81,12 @@ export default function StoreFooter({ onHome }) {
                 <span>Sinh viên thực hiện: Nguyễn Thanh Liêm</span>
               </li>
               <li>
-                <a className="footer-contact-row" href="mailto:110124239@st.tvu.edu.vn">
+                <a className="footer-contact-row" href={`mailto:${storeEmail}`}>
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m4 7 8 6 8-6" />
                   </svg>
-                  <span>110124239@st.tvu.edu.vn</span>
+                  <span>{storeEmail}</span>
                 </a>
               </li>
               <li className="footer-contact-row">

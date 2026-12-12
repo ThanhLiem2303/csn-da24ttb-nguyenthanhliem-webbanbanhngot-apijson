@@ -28,10 +28,15 @@ export function nextOrderStatus(status) {
 }
 
 export function getOrderHistory(order) {
-  if (Array.isArray(order.statusHistory) && order.statusHistory.length > 0) return order.statusHistory
-  const history = order.createdAt ? [{ status: 'pending', at: order.createdAt }] : []
-  if (order.status === 'completed' && order.completedAt) {
-    history.push({ status: 'completed', at: order.completedAt })
+  const history = new Map()
+  for (const event of Array.isArray(order.statusHistory) ? order.statusHistory : []) {
+    if (event && Object.hasOwn(orderStatuses, event.status) && Number.isFinite(Date.parse(event.at))) {
+      if (!history.has(event.status)) history.set(event.status, event)
+    }
   }
-  return history
+  const timestamps = { pending: order.createdAt, completed: order.completedAt, cancelled: order.cancelledAt }
+  for (const [status, at] of Object.entries(timestamps)) {
+    if (Number.isFinite(Date.parse(at)) && !history.has(status)) history.set(status, { status, at })
+  }
+  return [...history.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
 }

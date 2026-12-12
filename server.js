@@ -252,12 +252,13 @@ function orderResponse(order) {
     status: order.status,
     items: order.items,
     total: order.total,
-    subtotal: order.subtotal ?? order.total,
+    subtotal: order.subtotal ?? (order.discount ? undefined : order.total),
     discount: order.discount ?? 0,
     ...(order.couponCode ? { couponCode: order.couponCode } : {}),
     createdAt: order.createdAt,
     completedAt: order.completedAt || null,
-    ...(order.cancelledAt ? { cancelledAt: order.cancelledAt, cancellationReason: order.cancellationReason } : {}),
+    ...(order.cancelledAt ? { cancelledAt: order.cancelledAt } : {}),
+    ...(order.cancellationReason ? { cancellationReason: order.cancellationReason } : {}),
     statusHistory: getOrderHistory(order),
     customer: order.customer,
   }
@@ -305,11 +306,13 @@ function visibleReviews(cakeId) {
 }
 
 function orderWithReviewOptions(order) {
-  const reviewed = new Set(store.reviews.filter(review => review.userId === order.userId).map(review => review.cakeId))
-  const reviewableCakeIds = order.status === 'completed' ? [...new Set(
+  const reviewed = new Set(store.reviews.filter(review => review.userId === order.userId).map(review => String(review.cakeId)))
+  const cakeIds = order.status === 'completed' ? [...new Set(
     (order.items || []).filter(item => Number(item.quantity) > 0).map(item => String(item.cakeId))
-  )].filter(id => !reviewed.has(id) && cakes.some(cake => String(cake.id) === id)) : []
-  return { ...orderResponse(order), reviewableCakeIds }
+  )] : []
+  return { ...orderResponse(order), canCancel: order.status === 'pending',
+    reviewedCakeIds: cakeIds.filter(id => reviewed.has(id)),
+    reviewableCakeIds: cakeIds.filter(id => !reviewed.has(id) && cakes.some(cake => String(cake.id) === id)) }
 }
 
 async function createReview(user, orderId, body) {
@@ -450,6 +453,7 @@ async function createOrder(user, body) {
   const couponCode = typeof body.couponCode === 'string' ? body.couponCode.trim().toUpperCase() : ''
   const quote = quoteOffers(items, couponCode)
   if (quote.couponError) throw new ApiError(400, quote.couponError)
+  const createdAt = new Date().toISOString()
   const order = {
     id: randomBytes(8).toString('hex'),
     userId: user.id,
@@ -460,7 +464,8 @@ async function createOrder(user, body) {
     subtotal: quote.subtotal,
     discount: quote.discount,
     ...(couponCode ? { couponCode } : {}),
-    createdAt: new Date().toISOString(),
+    createdAt,
+    statusHistory: [{ status: 'pending', at: createdAt }],
   }
   await updateStore(current => ({ ...current, orders: [...current.orders, order] }))
   return orderResponse(order)
@@ -711,6 +716,16 @@ if (token) {
           .filter((order) => order.userId === user.id)
           .map(orderWithReviewOptions)
       )
+      return
+    }
+    const ownOrderMatch = url.pathname.match(/^\/orders\/mine\/([\w-]{1,100})$/)
+    if (method === 'GET' && ownOrderMatch) {
+      const user = await authenticatedUser(request)
+      const id = ownOrderMatch[1]
+      const order = store.orders.find(item => item.userId === user.id &&
+        (item.id === id || (/^[0-9a-f]{16}$/i.test(id) && item.id === id.toLowerCase())))
+      if (!order) throw new ApiError(404, 'Không tìm thấy đơn hàng.')
+      send(response, 200, orderWithReviewOptions(order))
       return
     }
     if (method === 'GET' && url.pathname === '/reviews/summary') {
