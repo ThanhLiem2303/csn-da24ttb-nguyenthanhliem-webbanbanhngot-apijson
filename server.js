@@ -2,6 +2,7 @@ import {
   pool,
   testConnection,
   loadStore,
+  loadCustomRequests,
   saveStore,
   saveSession,
   findSession,
@@ -20,7 +21,8 @@ import {
   countNotificationRecipients,
   notificationCampaignStats,
 } from './database.js'
-import { adminNotificationEvents, notificationEvents } from './notifications.js'
+import { adminNotificationEvents, customRequestNotifications, notificationEvents } from './notifications.js'
+import { prepareCustomRequestWorkflows, updateCustomRequestWorkflow, withCustomRequestWorkflows } from './customRequestWorkflow.js'
 import { getStock, isLowStock } from './src/inventory.js'
 import { isRetiredCake } from './src/retiredCakes.js'
 import { campaignTypes, campaignAudiences, campaignLimits } from './src/notificationCampaign.js'
@@ -43,7 +45,7 @@ import { reviewTextLimit, summarizeReviews } from './src/reviewData.js'
 const scrypt = promisify(scryptCallback)
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const PORT = Number(process.env.PORT || 3000)
-const HOST = '0.0.0.0'
+const HOST = process.env.BAKERY_HOST || '0.0.0.0'
 const STORE_PATH = resolve(
   process.env.BAKERY_DATA_FILE || join(ROOT, 'server-data.json')
 )
@@ -534,9 +536,10 @@ async function createCustomCakeRequest(user, body) {
     image: image ? { name: image.name, data: image.data, type: image.type } : null,
     customer: safeUser(user),
     createdAt: new Date().toISOString(),
+    status: 'pending',
   }
   await updateStore(current => ({ ...current, customRequests: [...current.customRequests, customRequest] }))
-  return { id: customRequest.id, pickupDate }
+  return { id: customRequest.id, pickupDate, status: customRequest.status }
 }
 
 async function handle(request, response) {
@@ -595,7 +598,8 @@ if (token) {
       return
     }
     if (method === 'GET' && url.pathname === '/shop/features') {
-      send(response, 200, { customCakeRequests: true, offers: true, reviews: true })
+      send(response, 200, { customCakeRequests: true, customRequestWorkflow: true,
+        customRequestLegacyConfirmation: true, offers: true, reviews: true })
       return
     }
     if (url.pathname === '/admin/notification-campaigns' && (method === 'GET' || method === 'POST')) {
@@ -659,12 +663,16 @@ if (token) {
           requireAdminSession(request)
           recipient = 'store'
           const stock = await adminStockEvents()
-          events = adminNotificationEvents(store, stock)
+          const requests = await withCustomRequestWorkflows(await loadCustomRequests({ includeImage: false }))
+          events = adminNotificationEvents({ ...store, customRequests: requests }, stock)
+          events.push(...customRequestNotifications(requests, true))
+          events.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
         } else {
           const user = await authenticatedUser(request)
           recipient = user.id
           const campaigns = await customerNotificationCampaigns(recipient)
-          events = [...notificationEvents(user, store.orders), ...campaigns.map(campaign => {
+          const requests = await withCustomRequestWorkflows(await loadCustomRequests({ customerId: recipient, includeImage: false }))
+          events = [...notificationEvents(user, store.orders), ...customRequestNotifications(requests), ...campaigns.map(campaign => {
             const { label: category, type, icon } = campaignTypes[campaign.kind]
             return {
               ...campaign, id: 'campaign:' + campaign.id, category, type, icon, campaign: true,
@@ -690,7 +698,23 @@ if (token) {
     }
     if (method === 'GET' && url.pathname === '/admin/custom-cake-requests') {
       requireAdmin(request)
-      send(response, 200, store.customRequests)
+      send(response, 200, await withCustomRequestWorkflows(await loadCustomRequests()))
+      return
+    }
+    if (method === 'GET' && url.pathname === '/custom-cake-requests') {
+      const user = await authenticatedUser(request)
+      send(response, 200, await withCustomRequestWorkflows(await loadCustomRequests({ customerId: user.id })))
+      return
+    }
+    const customWorkflow = url.pathname.match(/^(\/admin)?\/custom-cake-requests\/([\w-]{1,100})\/workflow$/)
+    if (method === 'POST' && customWorkflow) {
+      const [, admin, id] = customWorkflow
+      let customerId
+      if (admin) requireAdmin(request)
+      else customerId = (await authenticatedUser(request)).id
+      const result = await updateCustomRequestWorkflow(id, customerId, await readJson(request, 8192))
+      if (result.error) throw new ApiError(result.error, result.message)
+      send(response, 200, result)
       return
     }
     if (method === 'GET' && url.pathname === '/orders/capabilities') {
@@ -829,6 +853,7 @@ async function start() {
 
  await testConnection()
  await prepareNotifications()
+ await prepareCustomRequestWorkflows()
  await recordAdminStock(cakes.filter(cake => !isRetiredCake(cake.id)).map(cake => {
    const stock = getStock(cake)
    return {
@@ -838,7 +863,7 @@ async function start() {
  }))
  await cleanupExpiredSessions()
 store = await loadStore()
-console.info('Đã tải dữ liệu từ Supabase.')
+console.info('Đã tải dữ liệu từ PostgreSQL.')
 
   const server = createServer(handle)
   server.listen(PORT, HOST, () => {

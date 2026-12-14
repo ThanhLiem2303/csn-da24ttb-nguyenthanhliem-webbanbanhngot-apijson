@@ -264,6 +264,17 @@ export async function testConnection() {
 
   return result.rows[0]
 }
+export async function loadCustomRequests({ customerId = null, includeImage = true, client = pool } = {}) {
+  const { rows } = await client.query(`
+    SELECT id, type, size, flavor, color, inscription,
+      pickup_date::text AS "pickupDate", ${includeImage ? 'image,' : ''} customer,
+      created_at AS "createdAt"
+    FROM public.custom_requests
+    WHERE ($1::text IS NULL OR customer->>'id' = $1)
+  `, [customerId])
+  return rows
+}
+
 export async function loadStore() {
   const client = await pool.connect()
 
@@ -312,14 +323,7 @@ export async function loadStore() {
       FROM public.reviews
     `)
 
-    const customRequests = await client.query(`
-      SELECT id, type, size, flavor,
-        color, inscription,
-        pickup_date::text AS "pickupDate",
-        image, customer,
-        created_at AS "createdAt"
-      FROM public.custom_requests
-    `)
+    const customRequests = await loadCustomRequests({ client })
 
     const normalize = row =>
       Object.fromEntries(
@@ -346,7 +350,7 @@ export async function loadStore() {
           }))
       })),
       reviews: reviews.rows.map(normalize),
-      customRequests: customRequests.rows.map(normalize)
+      customRequests: customRequests.map(normalize)
     }
 
     await client.query('COMMIT')
@@ -491,7 +495,7 @@ export async function saveStore(snapshot, previous) {
       previous.customRequests,
       snapshot.customRequests
     )) {
-      await client.query(`
+      const { rowCount } = await client.query(`
         INSERT INTO public.custom_requests (
           id, type, size, flavor, color,
           inscription, pickup_date, image,
@@ -516,6 +520,15 @@ export async function saveStore(snapshot, previous) {
         JSON.stringify(request.customer),
         request.createdAt
       ])
+      if (rowCount && request.status === 'pending') {
+        await client.query(`
+          INSERT INTO public.custom_request_workflows (request_id, workflow)
+          VALUES ($1, $2) ON CONFLICT (request_id) DO NOTHING
+        `, [String(request.id), {
+          status: request.status,
+          history: [{ status: request.status, at: request.createdAt, actor: 'system' }],
+        }])
+      }
     }
 
     await client.query('COMMIT')

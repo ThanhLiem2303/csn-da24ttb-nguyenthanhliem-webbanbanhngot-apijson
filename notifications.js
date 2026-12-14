@@ -1,5 +1,27 @@
 import { getOrderHistory, orderStatuses } from './src/orderFlow.js'
 import { isCouponActive, shopCoupons, vietnamToday } from './src/shopOffers.js'
+import { requestStatuses } from './src/customRequestFlow.js'
+
+const customCustomerTitles = {
+  quoted: 'Bánh đặt riêng đã được báo giá', preparing: 'Tiệm bắt đầu làm bánh',
+  ready: 'Bánh đã sẵn sàng nhận', completed: 'Đã bàn giao bánh đặt riêng',
+  rejected: 'Yêu cầu đặt bánh đã bị từ chối', cancelled: 'Yêu cầu đặt bánh đã được hủy',
+}
+
+export function customRequestNotifications(requests, admin = false) {
+  return requests.flatMap(request => request.history.flatMap(({ status, actor, at }) => {
+    const title = admin ? actor === 'customer' && (
+      status === 'confirmed' ? 'Khách hàng đã đồng ý báo giá' : 'Khách hàng đã từ chối báo giá'
+    ) : actor === 'admin' && customCustomerTitles[status]
+    if (!title) return []
+    return [{
+      id: `custom-workflow:${request.id}:${status}`, type: 'order', icon: 'chef', title,
+      message: `Yêu cầu #${request.requestCode || request.id} · ${requestStatuses[status]}.`,
+      createdAt: at,
+      ...(admin ? { target: { section: 'custom-requests', id: request.id } } : { requestId: request.id }),
+    }]
+  }))
+}
 
 const orderTitles = {
   pending: 'Tiệm đã nhận đơn hàng',
