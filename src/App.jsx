@@ -8,15 +8,19 @@ import ProductDetails from './ProductDetails.jsx'
 import { ReviewRating } from './ProductReviews.jsx'
 import CakeSearch from './CakeSearch.jsx'
 import NotificationCenter from './NotificationCenter.jsx'
+import CustomRequestManagement from './CustomRequestManagement.jsx'
+import SweetMatch, { SweetMatchTrigger } from './SweetMatch.jsx'
 import CatalogSidebar from './CatalogSidebar.jsx'
-import { CustomCakeDialog, PromotionsDialog } from './ShopActions.jsx'
+import { CustomCakeDialog, PromotionsDialog, ShopDialog } from './ShopActions.jsx'
 import { CustomerAccountMenu, CustomerOrders, OrderSuccessDialog } from './CustomerOrders.jsx'
 import { quoteOffers, saleRates } from './shopOffers.js'
 import { isRetiredCake } from './retiredCakes.js'
 import { getCakeLimit, getCartQuantity } from './inventory.js'
 
 const API_URL =
-  import.meta.env.VITE_API_URL || 'https://goc-ngot-bakery-api.onrender.com'
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV
+    ? 'http://localhost:3000'
+    : 'https://goc-ngot-bakery-api.onrender.com')
 const CART_STORAGE_KEY = 'tiem-banh-ngot-cart'
 const SESSION_STORAGE_KEY = 'goc-ngot-server-session'
 const ADMIN_SESSION_STORAGE_KEY = 'goc-ngot-admin-session'
@@ -234,6 +238,8 @@ function App() {
   const headerRef = useRef(null)
   const [activePage, setActivePage] = useState('catalog')
   const [activeBannerIndex, setActiveBannerIndex] = useState(0)
+  const [sweetMatchOpen, setSweetMatchOpen] = useState(false)
+  const sweetMatchButton = useRef(null)
   const [activeNavItem, setActiveNavItem] = useState('home')
   const [pendingScrollTarget, setPendingScrollTarget] = useState('')
   const [cakes, setCakes] = useState([])
@@ -244,6 +250,7 @@ function App() {
   const { keyword, category, minimumPrice, maximumPrice, onlyInStock, onlyOnSale, sortOrder } = catalogFilters
   const [cakeSearchOpen, setCakeSearchOpen] = useState(false)
   const [shopDialog, setShopDialog] = useState('')
+  const [customRequestTarget, setCustomRequestTarget] = useState('')
   const [lastPlacedOrder, setLastPlacedOrder] = useState(null)
   const [highlightedOrderId, setHighlightedOrderId] = useState('')
   const [shopNotice, setShopNotice] = useState('')
@@ -302,6 +309,15 @@ function App() {
   const loadCustomRequests = useCallback(signal => apiRequest('/admin/custom-cake-requests', {
     token: adminToken, adminKey: legacyAdminKey, signal,
   }), [adminToken, legacyAdminKey])
+  const loadMyCustomRequests = useCallback(signal => apiRequest('/custom-cake-requests', {
+    token: sessionToken, signal,
+  }), [sessionToken])
+
+  const canViewCustomRequests = shopFeatures.customRequestWorkflow === true
+  function showCustomRequests(id = '') {
+    setCustomRequestTarget(id)
+    setShopDialog('custom-requests')
+  }
   const loadAdminReviews = useCallback(signal => apiRequest('/admin/reviews', {
     token: adminToken, adminKey: legacyAdminKey, signal,
   }), [adminToken, legacyAdminKey])
@@ -1265,6 +1281,7 @@ const visibleCakes = filteredCakes.slice(
               }}
               onSignIn={() => { setAccountMode('login'); openAccountModal() }}
               onOrder={orderId => { setHighlightedOrderId(orderId); setShopDialog('order-detail') }}
+              onCustomRequest={showCustomRequests}
               onOffers={() => openShopDialog('offers')}
             />
             <button
@@ -1284,6 +1301,7 @@ const visibleCakes = filteredCakes.slice(
                 user={demoUser}
                 onProfile={openAccountModal}
                 onOrders={showCustomerOrders}
+                onCustomRequests={canViewCustomRequests ? () => showCustomRequests() : undefined}
                 onFavorites={() => {
                   resetFilters()
                   setFavoritesOnly(true)
@@ -1350,15 +1368,9 @@ const visibleCakes = filteredCakes.slice(
                 <div className="section-heading-copy">
                   <div className="section-heading-typography">
                     <h2>Góc Ngọt <em>Bakery</em></h2>
-                    <div className="section-heading-ornament" aria-hidden="true">
-                      <svg viewBox="0 0 72 28" fill="none">
-                        <path d="M10 10c.9 2.6 2.4 4.1 5 5-2.6.9-4.1 2.4-5 5-.9-2.6-2.4-4.1-5-5 2.6-.9 4.1-2.4 5-5Zm52 0c.9 2.6 2.4 4.1 5 5-2.6.9-4.1 2.4-5 5-.9-2.6-2.4-4.1-5-5 2.6-.9 4.1-2.4 5-5Z" fill="currentColor" />
-                        <path d="M25 14l13-7 10 7v12H25V14Zm0 0h23m-23 5h23m-23 4h23" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-                        <path d="M38 8.2s-5-2.9-5-5.4C33 .6 36 .1 38 2c1.9-1.9 5-.9 5 1 0 2.4-5 5.2-5 5.2Z" fill="currentColor" />
-                      </svg>
-                    </div>
                     <p>Ngọt ngào trong từng khoảnh khắc</p>
                   </div>
+                  <div className="sweet-match-hero-actions">
                   <div className="section-heading-actions">
                     <button
                       className="button button-primary explore-button"
@@ -1389,6 +1401,8 @@ const visibleCakes = filteredCakes.slice(
                     >
                       Đặt bánh ngay
                     </button>
+                  </div>
+                  <SweetMatchTrigger buttonRef={sweetMatchButton} onClick={() => setSweetMatchOpen(true)} />
                   </div>
                 </div>
               </div>
@@ -1572,6 +1586,10 @@ const visibleCakes = filteredCakes.slice(
           </section>
         )}
       </main>
+      {sweetMatchOpen && <SweetMatch cakes={cakes} cart={cart} loading={loading} loadError={loadError}
+        onRetry={() => setReloadKey(key => key + 1)} formatPrice={formatPrice} onAdd={addToCart}
+        onSelect={cake => { setSweetMatchOpen(false); setSelectedCake(cake) }}
+        onClose={() => { setSweetMatchOpen(false); window.requestAnimationFrame(() => sweetMatchButton.current?.focus()) }} />}
 
       <StoreFooter onHome={() => showCatalog('home')} />
 
@@ -1582,9 +1600,9 @@ const visibleCakes = filteredCakes.slice(
             closeAboutModal()
             showCatalog('all-products-title')
           }}
-          onCustomOrder={() => {
+          onSweetMatch={() => {
             closeAboutModal()
-            openShopDialog('custom')
+            setSweetMatchOpen(true)
           }}
         />
       )}
@@ -2117,6 +2135,7 @@ const visibleCakes = filteredCakes.slice(
           formatPrice={formatPrice}
           highlightedOrderId={highlightedOrderId}
           onViewHistory={showCustomerOrders}
+          onExplore={() => { setShopDialog(''); showCatalog('all-products-title') }}
           onReorder={reorderCustomerItems}
           onSignIn={() => {
             if (sessionToken && demoUser) {
@@ -2133,6 +2152,15 @@ const visibleCakes = filteredCakes.slice(
         />
       )}
 
+      {shopDialog === 'custom-requests' && sessionToken && demoUser && (
+        <ShopDialog title="Bánh đặt riêng" className="customer-custom-requests" onClose={() => setShopDialog('')}>
+          <div className="shop-dialog-body">
+            <CustomRequestManagement key={customRequestTarget} targetId={customRequestTarget}
+              loadRequests={loadMyCustomRequests} />
+          </div>
+        </ShopDialog>
+      )}
+
       {shopDialog === 'custom' && (
         <CustomCakeDialog
           draft={customCakeDraft}
@@ -2140,6 +2168,7 @@ const visibleCakes = filteredCakes.slice(
           supported={Boolean(shopFeatures.customCakeRequests)}
           signedIn={Boolean(sessionToken && demoUser)}
           onSignIn={() => signInForShop('custom')}
+          onViewRequest={canViewCustomRequests ? showCustomRequests : undefined}
           onSubmit={draft => apiRequest('/custom-cake-requests', {
             method: 'POST', token: sessionToken, body: JSON.stringify(draft),
           })}

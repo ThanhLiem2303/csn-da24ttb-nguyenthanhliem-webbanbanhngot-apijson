@@ -106,14 +106,15 @@
 
 .notification-heading h2 {
   margin: 0;
-  font-size: 21px;
-  line-height: 1.22;
+  font-size: var(--text-group);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-heading);
 }
 
 .notification-heading p {
   margin: 4px 0 0;
   color: #79545e;
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 .notification-close {

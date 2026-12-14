@@ -11,8 +11,6 @@ node_modules
 dist
 dist-ssr
 *.local
-server-data.json
-server-data.json.tmp
 
 # Editor directories and files
 .vscode/*
@@ -26,8 +24,33 @@ server-data.json.tmp
 *.sw?
 
 .vercel
-# Bảo mật thông tin kết nối
+.local-data/
+# Tệp cấu hình riêng và thông tin kết nối
 .env
 .env.*
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Dữ liệu phát sinh, bản sao lưu và dữ liệu thử nghiệm
 server-data.json
+server-data.json.tmp
+backups/
+dumps/
+exports/
+test-data/
+customer-data/
+*.dump
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.db
+*.sql.gz
+*.dump.gz
+*.backup.sql
+*.dump.sql
+backup.sql
+dump.sql

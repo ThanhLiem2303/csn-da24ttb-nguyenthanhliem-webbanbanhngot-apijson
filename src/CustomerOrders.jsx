@@ -4,6 +4,7 @@ import { ShopDialog } from './ShopActions.jsx'
 import { ReviewFormDialog } from './ProductReviews.jsx'
 import { cancellationReasons, getOrderHistory, orderFilters, orderProgress, orderStatuses } from './orderFlow.js'
 import { isRetiredCake } from './retiredCakes.js'
+import { getCakeLimit, getCartQuantity } from './inventory.js'
 import { storeSupportUrl } from './storeContact.js'
 import OrderReorder from './OrderReorder.jsx'
 import './CustomerOrders.css'
@@ -28,6 +29,11 @@ function OrderIcon({ name }) {
     preparing: 'M7 14a4 4 0 1 1 .5-8 5 5 0 0 1 9 0 4 4 0 1 1 .5 8v6H7z',
     delivering: 'M2 5h13v12H2zM15 9h4l3 4v4h-7m-6 1a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
     cancelled: 'M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM9 9l6 6m0-6-6 6',
+    star: 'm12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z',
+    copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
+    search: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm5 0 5 4',
+    refresh: 'M20 4v6h-6m6 0a8 8 0 1 0 .5 5',
+    close: 'm6 6 12 12M18 6 6 18',
   }
   return (
     <svg className="customer-order-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -36,7 +42,7 @@ function OrderIcon({ name }) {
   )
 }
 
-export function CustomerAccountMenu({ user, onProfile, onOrders, onFavorites, onSignOut }) {
+export function CustomerAccountMenu({ user, onProfile, onOrders, onCustomRequests, onFavorites, onSignOut }) {
   const menu = useRef(null)
   useEffect(() => {
     const element = menu.current
@@ -76,6 +82,7 @@ export function CustomerAccountMenu({ user, onProfile, onOrders, onFavorites, on
         </div>
         <button type="button" onClick={() => choose(onProfile)}><OrderIcon name="user" />Thông tin cá nhân</button>
         <button className="customer-account-orders" type="button" onClick={() => choose(onOrders)}><OrderIcon name="bag" />Đơn hàng của tôi</button>
+        {onCustomRequests && <button type="button" onClick={() => choose(onCustomRequests)}><OrderIcon name="bag" />Bánh đặt riêng của tôi</button>}
         <button type="button" onClick={() => choose(onFavorites)}><OrderIcon name="heart" />Sản phẩm yêu thích</button>
         <button className="customer-account-logout" type="button" onClick={() => choose(onSignOut)}><OrderIcon name="logout" />Đăng xuất</button>
       </div>
@@ -94,7 +101,7 @@ function OrderTime({ value, withTime = false }) {
     : null
 }
 
-function OrderProduct({ item, cakes, formatPrice }) {
+function OrderProduct({ item, cakes, formatPrice, reviewStatus, showLineTotal = false, compact = false, summary }) {
   const image = !isRetiredCake(item.cakeId) && (item.imageUrl || cakes.get(String(item.cakeId))?.imageUrl)
   return (
     <div className="customer-order-product">
@@ -103,26 +110,37 @@ function OrderProduct({ item, cakes, formatPrice }) {
       </span>
       <div>
         <strong>{item.name}</strong>
-        <small>Số lượng {item.quantity}</small>
-        {item.price != null && <small className="customer-order-unit-price">{formatPrice(item.price)}/chiếc</small>}
-        {item.note && <small>Ghi chú: {item.note}</small>}
+        {compact ? <small>{item.quantity} chiếc{item.price != null && ` · ${formatPrice(item.price)}/chiếc`}</small> : <>
+          <small>Số lượng {item.quantity}</small>
+          {item.price != null && <small className="customer-order-unit-price">{formatPrice(item.price)}/chiếc</small>}
+          {item.note && <small>Ghi chú: {item.note}</small>}
+        </>}
+        {summary && <small>{summary}</small>}
+        {reviewStatus && <small className="order-review-label" data-reviewed={reviewStatus === 'reviewed'}>
+          <OrderIcon name={reviewStatus === 'reviewed' ? 'check' : 'star'} />
+          {reviewStatus === 'reviewed' ? 'Đã đánh giá' : 'Chưa đánh giá'}
+        </small>}
       </div>
+      {showLineTotal && item.price != null && <strong className="order-line-total">{formatPrice(item.price * item.quantity)}</strong>}
     </div>
   )
 }
 
-function CopyOrderCode({ id }) {
+function CopyOrderCode({ id, compact = false }) {
   const [feedback, setFeedback] = useState('')
   return <span className="order-copy">
-    <button type="button" className="button button-outline" onClick={async () => {
-      try { await navigator.clipboard.writeText(id); setFeedback('Đã sao chép') }
+    <button type="button" className={compact ? 'order-icon-button' : 'button button-outline'}
+      title="Sao chép mã đơn hàng" aria-label="Sao chép mã đơn hàng" onClick={async () => {
+      try { await navigator.clipboard.writeText(id); setFeedback('Đã sao chép mã đơn hàng') }
       catch { setFeedback('Hãy chọn và sao chép mã hiển thị.') }
-    }}>Sao chép mã</button>
+    }}>{compact ? <OrderIcon name="copy" /> : 'Sao chép mã'}</button>
     <small role="status">{feedback}</small>
   </span>
 }
 
 const isFinalOrder = status => status === 'completed' || status === 'cancelled'
+const isProcessingOrder = order => orderProgress.includes(order.status) && !isFinalOrder(order.status)
+const orderPageSize = 5
 const statusIcon = status => status === 'completed' ? 'check' : Object.hasOwn(orderStatuses, status) ? status : 'bag'
 
 function OrderTotals({ order, formatPrice }) {
@@ -144,9 +162,11 @@ function OrderDetails({ order, cakes, formatPrice, loading, error, onRefresh, on
       : <button type="button" className="button button-outline" onClick={onRefresh}>Thử lại</button>)}
   </ShopDialog>
   const entries = getOrderHistory(order)
+  const newestEntries = [...entries].reverse()
   const history = new Map(entries.map(entry => [entry.status, entry.at]))
   const steps = order.status === 'cancelled'
     ? [...orderProgress.filter(status => status === 'pending' || history.has(status)), 'cancelled'] : orderProgress
+  const currentStep = steps.indexOf(order.status)
   const cancellation = cancellationReasons[order.cancellationReason] || order.cancellationReason
   const reviewed = new Set(order.reviewedCakeIds || [])
   const reviewable = new Set(order.reviewableCakeIds || [])
@@ -167,10 +187,11 @@ function OrderDetails({ order, cakes, formatPrice, loading, error, onRefresh, on
       <section className="order-journey">
         <h3>Hành trình đơn hàng</h3>
         <ol>
-          {steps.map(status => {
+          {steps.map((status, index) => {
             const current = status === order.status
             const recorded = history.has(status)
-            return <li key={status} data-reached={recorded} aria-current={current ? 'step' : undefined} data-status={status}>
+            return <li key={status} data-reached={recorded} data-progressed={index < currentStep}
+              aria-current={current ? 'step' : undefined} data-status={status}>
               <span className="order-journey-icon"><OrderIcon name={statusIcon(status)} />
                 {recorded && !current && <span className="order-journey-done" aria-label="Đã ghi nhận">✓</span>}</span>
               <div><strong>{orderStatuses[status].label}</strong>
@@ -179,22 +200,26 @@ function OrderDetails({ order, cakes, formatPrice, loading, error, onRefresh, on
           })}
         </ol>
       </section>
-      <details className="order-update-history" open>
+      <details className="order-update-history">
         <summary>Lịch sử cập nhật đơn hàng</summary>
-        {entries.length ? <ol>{entries.map(event => <li key={event.status}>
-          <OrderIcon name={statusIcon(event.status)} />
-          <div><strong>{orderStatuses[event.status].label}</strong><small><OrderTime value={event.at} withTime /></small>
+        {entries.length ? <ol reversed>{newestEntries.map((event, index) => <li key={event.status} data-latest={index === 0}>
+          <span className="order-event-icon"><OrderIcon name={statusIcon(event.status)} /></span>
+          <div className="order-event-copy">
+            <div className="order-event-heading"><strong>{orderStatuses[event.status].label}</strong>
+              {index === 0 && <span>Mới nhất</span>}</div>
+            <p>{orderStatuses[event.status].description}</p>
+            <small><OrderTime value={event.at} withTime /></small>
             {event.note && <p>{event.note}</p>}</div>
         </li>)}</ol> : <p>Đơn hàng này chưa có mốc cập nhật được lưu.</p>}
       </details>
       <div className="order-detail-columns">
         <section className="order-detail-block"><h3>Sản phẩm đã đặt</h3>
           <div className="customer-order-detail-items">
-            {order.items?.map((item, index) => <div key={index}>
-              <OrderProduct item={item} cakes={cakes} formatPrice={formatPrice} />
-              {reviewed.has(String(item.cakeId)) && <small className="order-review-label">Đã đánh giá</small>}
-              {reviewable.has(String(item.cakeId)) && <small className="order-review-label">Chưa đánh giá</small>}
-            </div>)}
+            {order.items?.map((item, index) => {
+              const id = String(item.cakeId)
+              return <OrderProduct key={index} item={item} cakes={cakes} formatPrice={formatPrice} showLineTotal
+                reviewStatus={reviewed.has(id) ? 'reviewed' : reviewable.has(id) ? 'eligible' : undefined} />
+            })}
           </div>
         </section>
         <section className="order-detail-block"><h3>Thông tin đơn hàng</h3>
@@ -391,7 +416,7 @@ function OrderLookup({ signedIn, tracked, detailId, onLookup, onSignIn, onViewHi
 
 export function CustomerOrders({
   mode, signedIn, loadOrders, loadOrder, loadCatalog, cart, cancelOrder, submitReview, cakes, formatPrice,
-  highlightedOrderId, onReorder, onViewHistory, onSignIn, onClose,
+  highlightedOrderId, onReorder, onViewHistory, onExplore, onSignIn, onClose,
 }) {
   const [result, setResult] = useState(null)
   const [filter, setFilter] = useState('all')
@@ -402,7 +427,10 @@ export function CustomerOrders({
   const [reviewOrder, setReviewOrder] = useState(null)
   const [reorder, setReorder] = useState(null)
   const [notice, setNotice] = useState('')
-  const [limit, setLimit] = useState(6)
+  const [sort, setSort] = useState('newest')
+  const [page, setPage] = useState(1)
+  const historyViewport = useRef(null)
+  const historyScroll = useRef(0)
   const updateListOrder = useCallback(order => {
     if (mode !== 'history') return
     setResult(current => current?.orders ? {
@@ -426,14 +454,59 @@ export function CustomerOrders({
   }, [signedIn, loadOrders, reloadKey, mode])
 
   const allOrders = result?.orders || []
-  const query = term.trim().replace(/^#/, '').toLowerCase()
+  const query = term.trim().replace(/^#/, '').trim().toLowerCase()
   const orders = allOrders.filter(order =>
-    (filter === 'all' || filter === order.status) &&
+    (filter === 'all' || (filter === 'processing' ? isProcessingOrder(order) : filter === order.status)) &&
     (String(order.id).toLowerCase().includes(query) || order.items?.some(item => item.name?.toLowerCase().includes(query)))
-  )
+  ).sort((a, b) => {
+    const newest = (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
+    if (sort === 'oldest') return -newest
+    if (sort === 'highest') return Number(b.total) - Number(a.total) || newest
+    if (sort === 'lowest') return Number(a.total) - Number(b.total) || newest
+    return newest
+  })
+  const pageCount = Math.max(1, Math.ceil(orders.length / orderPageSize))
+  const currentPage = Math.min(page, pageCount)
+  const stats = [
+    ['all', 'Tổng đơn', 'bag', allOrders.length],
+    ['processing', 'Đang xử lý', 'pending', allOrders.filter(isProcessingOrder).length],
+    ['completed', 'Hoàn thành', 'check', allOrders.filter(order => order.status === 'completed').length],
+    ['cancelled', 'Đã hủy', 'cancelled', allOrders.filter(order => order.status === 'cancelled').length],
+  ]
   const cakeById = new Map(cakes.map(cake => [String(cake.id), cake]))
   const detail = tracked?.order
   const canCancel = order => Boolean(result?.canCancel && order.status === 'pending')
+  const hasSecondaryAction = Boolean(reviewOrder || cancelling || reorder)
+  const showHistory = mode === 'history' && !detailId && !hasSecondaryAction
+
+  useEffect(() => {
+    if (!showHistory) return
+    const scrollTop = historyScroll.current
+    const frame = requestAnimationFrame(() => {
+      if (historyViewport.current) historyViewport.current.scrollTop = scrollTop
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [showHistory])
+
+  function changePage(next) {
+    setPage(next)
+    historyScroll.current = 0
+    if (historyViewport.current) historyViewport.current.scrollTop = 0
+  }
+
+  function chooseFilter(value) {
+    setFilter(value)
+    changePage(1)
+  }
+
+  function canReorder(order) {
+    return isFinalOrder(order.status) && order.items?.some(item => {
+      if (isRetiredCake(item.cakeId)) return false
+      if (order.status === 'completed' || !cakes.length) return true
+      const cake = cakeById.get(String(item.cakeId))
+      return cake && getCakeLimit(cake) > getCartQuantity(cart, item.cakeId)
+    })
+  }
 
   function refresh() {
     setResult(null)
@@ -471,72 +544,121 @@ export function CustomerOrders({
       {mode === 'lookup' && <OrderLookup signedIn={signedIn} tracked={tracked} detailId={detailId}
         onLookup={id => id === detailId ? void refreshDetail() : setDetailId(id)} onViewHistory={() => onViewHistory()}
         onSignIn={onSignIn} onClose={onClose} />}
-      {mode === 'history' && <ShopDialog title={<><OrderIcon name="bag" />Đơn hàng của tôi</>} className="customer-orders-dialog" onClose={onClose}>
+      {showHistory && <ShopDialog title={<><OrderIcon name="bag" />Đơn hàng của tôi</>} className="customer-orders-dialog" onClose={onClose}>
         {!signedIn || result?.status === 401 ? (
           <div className="customer-order-empty">
             <span className="customer-order-emblem"><OrderIcon name="bag" /></span>
             <p>Đăng nhập để xem và quản lý các đơn bánh của bạn.</p>
             <button className="button button-primary" type="button" onClick={onSignIn}>Đăng nhập</button>
           </div>
-        ) : (
-          <>
-            <p className="customer-orders-subtitle">Theo dõi và quản lý các đơn bánh của bạn.</p>
-            {result?.orders && <dl className="order-history-metrics">
-              <div><dt>Tổng đơn hàng</dt><dd>{allOrders.length}</dd></div>
-              <div><dt>Đang xử lý</dt><dd>{allOrders.filter(order => orderProgress.includes(order.status) && !isFinalOrder(order.status)).length}</dd></div>
-              <div><dt>Hoàn thành</dt><dd>{allOrders.filter(order => order.status === 'completed').length}</dd></div>
-            </dl>}
-            <div className="customer-order-filters" aria-label="Lọc theo trạng thái">
-              {orderFilters.map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setLimit(6) }}>{label}</button>
-              ))}
+        ) : <>
+          <div className="order-history-viewport" ref={historyViewport} onScroll={event => { historyScroll.current = event.currentTarget.scrollTop }}>
+            <div className="order-history-controls">
+              <p className="customer-orders-subtitle">Theo dõi và quản lý các đơn bánh của bạn.</p>
+              {result?.orders && <div className="order-history-metrics" role="group" aria-label="Thống kê đơn hàng">
+                {stats.map(([value, label, icon, count]) => (
+                  <button type="button" key={value} aria-pressed={filter === value} onClick={() => chooseFilter(value)}>
+                    <strong>{count}</strong><OrderIcon name={icon} /><span>{label}</span>
+                  </button>
+                ))}
+              </div>}
+              <div className="customer-order-filters" role="group" aria-label="Lọc theo trạng thái">
+                {orderFilters.map(([value, label]) => (
+                  <button key={value} type="button" aria-pressed={filter === value} onClick={() => chooseFilter(value)}>{label}</button>
+                ))}
+              </div>
+              <div className="customer-order-search">
+                <div className="order-search-field">
+                  <OrderIcon name="search" />
+                  <input type="search" aria-label="Tìm đơn hàng" placeholder="Tìm mã đơn hoặc tên bánh..." value={term}
+                    onChange={event => { setTerm(event.target.value); changePage(1) }} />
+                  {term && <button className="order-icon-button" type="button" title="Xóa từ khóa" aria-label="Xóa từ khóa"
+                    onClick={() => { setTerm(''); changePage(1) }}><OrderIcon name="close" /></button>}
+                </div>
+                <label className="order-sort">
+                  <span className="customer-order-search-label">Sắp xếp đơn hàng</span>
+                  <select value={sort} onChange={event => { setSort(event.target.value); changePage(1) }}>
+                    <option value="newest">Mới nhất</option>
+                    <option value="oldest">Cũ nhất</option>
+                    <option value="highest">Giá trị cao nhất</option>
+                    <option value="lowest">Giá trị thấp nhất</option>
+                  </select>
+                </label>
+                <button className="order-icon-button" type="button" disabled={!result} title="Làm mới đơn hàng"
+                  aria-label="Làm mới đơn hàng" onClick={refresh}><OrderIcon name="refresh" /></button>
+              </div>
+              {result?.orders && <p className="order-history-count" role="status">{orders.length} đơn hàng</p>}
             </div>
-            <div className="customer-order-search">
-              <label><span className="customer-order-search-label">Tìm đơn hàng</span>
-                <input type="search" placeholder="Nhập mã đơn hoặc tên bánh" value={term} onChange={event => { setTerm(event.target.value); setLimit(6) }} />
-              </label>
-              <button className="button button-outline" type="button" disabled={!result} onClick={refresh}>Làm mới</button>
+            <div className="order-history-results">
+              {notice && <p className="customer-order-notice" role="status">{notice}</p>}
+              {!result && <div className="order-history-skeleton" role="status" aria-label="Đang tải đơn hàng">
+                {[1, 2, 3].map(index => <div key={index} aria-hidden="true"><i /><span /><span /></div>)}
+              </div>}
+              {result?.error && <div className="customer-order-empty" role="alert">
+                <strong>Chưa thể tải đơn hàng.</strong><p>Vui lòng kiểm tra kết nối và thử lại.</p>
+                <button className="button button-primary" type="button" onClick={refresh}>Thử lại</button>
+              </div>}
+              {result?.orders && !orders.length && <div className="customer-order-empty">
+                <span className="customer-order-emblem"><OrderIcon name={allOrders.length ? 'search' : 'bag'} /></span>
+                {allOrders.length ? <>
+                  <strong>Không tìm thấy đơn hàng.</strong><p>Hãy thử thay đổi từ khóa hoặc trạng thái đơn hàng.</p>
+                  <button className="button button-outline" type="button" onClick={() => { setTerm(''); chooseFilter('all') }}>Xóa bộ lọc</button>
+                </> : <>
+                  <strong>Bạn chưa có đơn hàng.</strong><p>Khám phá thực đơn và lựa chọn chiếc bánh yêu thích của bạn.</p>
+                  <button className="button button-primary" type="button" onClick={onExplore}>Khám phá thực đơn</button>
+                </>}
+              </div>}
+              <div className="customer-order-list">
+                {orders.slice((currentPage - 1) * orderPageSize, currentPage * orderPageSize).map(order => {
+                  const [first, ...remaining] = order.items || []
+                  const reviewable = order.status === 'completed' && order.reviewableCakeIds?.length > 0
+                  const reviewed = order.status === 'completed' && first && order.items.every(item =>
+                    order.reviewedCakeIds?.includes(String(item.cakeId)))
+                  const reorderable = canReorder(order)
+                  return (
+                    <article className="customer-order-card" key={order.id} data-highlighted={order.id === highlightedOrderId}>
+                      <div className="customer-order-card-heading">
+                        <div>
+                          <span className="compact-order-code"><strong>#{order.id}</strong><CopyOrderCode id={order.id} compact /></span>
+                          <small>Ngày đặt <OrderTime value={order.createdAt} /></small>
+                        </div>
+                        <OrderStatus status={order.status} />
+                      </div>
+                      {first && <div className="customer-order-card-products">
+                        <OrderProduct item={first} cakes={cakeById} formatPrice={formatPrice} compact
+                          summary={remaining.length > 0 ? `+ ${remaining.length} món khác · Tổng ${order.items.reduce((count, item) => count + Number(item.quantity), 0)} chiếc` : undefined} />
+                      </div>}
+                      <div className="compact-order-footer">
+                        <div className="customer-order-card-total"><span>Tổng tiền</span><strong>{formatPrice(order.total)}</strong></div>
+                        <div className="customer-order-actions">
+                          {reviewed && <small className="order-review-label" data-reviewed="true"><OrderIcon name="check" />Đã đánh giá</small>}
+                          <button className={`button ${reorderable ? 'button-outline' : 'button-primary'}`} type="button" onClick={() => setDetailId(order.id)}>
+                            {isProcessingOrder(order) && order.status !== 'pending' ? 'Theo dõi đơn hàng' : 'Xem chi tiết'}
+                          </button>
+                          {canCancel(order) && <button className="button customer-order-danger" type="button" onClick={() => startCancellation(order)}>Hủy đơn</button>}
+                          {reviewable && <button className="button button-outline" type="button" onClick={() => { setNotice(''); setReviewOrder(order) }}>
+                            <OrderIcon name="star" /> Đánh giá
+                          </button>}
+                          {reorderable && <button className="button button-primary" type="button" onClick={() => setReorder(order)}>Mua lại</button>}
+                        </div>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
             </div>
-            {notice && <p className="customer-order-notice" role="status">{notice}</p>}
-            {!result && <p className="customer-order-empty" role="status">Đang tải đơn hàng…</p>}
-            {result?.error && <p className="form-error" role="alert">{result.error}</p>}
-            {result?.orders && !orders.length && <p className="customer-order-empty" role="status">{allOrders.length ? 'Không tìm thấy đơn hàng phù hợp.' : 'Bạn chưa có đơn hàng nào.'}</p>}
-            <div className="customer-order-list">
-              {orders.slice(0, limit).map(order => {
-                const [first, ...remaining] = order.items || []
-                return (
-                  <article className="customer-order-card" key={order.id} data-highlighted={order.id === highlightedOrderId}>
-                    <div className="customer-order-card-heading">
-                      <div><strong>Mã đơn #{order.id}</strong><small>Ngày đặt <OrderTime value={order.createdAt} /></small></div>
-                      <OrderStatus status={order.status} />
-                    </div>
-                    {first && <div className="customer-order-card-products">
-                      <OrderProduct item={first} cakes={cakeById} formatPrice={formatPrice} />
-                      {remaining.length > 0 && <small>+ {remaining.length} món khác · Tổng {order.items.reduce((count, item) => count + Number(item.quantity), 0)} chiếc</small>}
-                    </div>}
-                    <div className="customer-order-card-total"><span>Tổng tiền</span><strong>{formatPrice(order.total)}</strong></div>
-                    <div className="customer-order-actions">
-                      <button className="button button-outline" type="button" onClick={() => setDetailId(order.id)}>Xem chi tiết</button>
-                      <CopyOrderCode id={order.id} />
-                      {canCancel(order) && <button className="button customer-order-danger" type="button" onClick={() => startCancellation(order)}>Hủy đơn hàng</button>}
-                      {isFinalOrder(order.status) && <button className="button button-primary" type="button" onClick={() => setReorder(order)}>Mua lại</button>}
-                    </div>
-                    {order.status === "completed" && order.reviewableCakeIds?.length > 0 && (
-                      <button className="button button-primary customer-review-cta" type="button" onClick={() => { setNotice(""); setReviewOrder(order) }}>
-                        Đánh giá sản phẩm
-                      </button>
-                    )}
-                  </article>
-                )
-              })}
-            </div>
-            {orders.length > limit && <button type="button" className="button button-outline" onClick={() => setLimit(value => value + 6)}>Tải thêm đơn hàng</button>}
-            {result?.orders && !result.canCancel && orders.some(order => order.status === 'pending') &&
-              <p className="customer-orders-subtitle">Tính năng hủy đơn sẽ được bật khi máy chủ hỗ trợ.</p>}
-          </>
-        )}
+          </div>
+          {pageCount > 1 && <nav className="order-history-pages" aria-label="Phân trang đơn hàng">
+            <button className="button button-outline" type="button" disabled={currentPage === 1}
+              onClick={() => changePage(currentPage - 1)}>Trang trước</button>
+            <span aria-live="polite">Trang {currentPage}/{pageCount}</span>
+            <button className="button button-outline" type="button" disabled={currentPage === pageCount}
+              onClick={() => changePage(currentPage + 1)}>Trang sau</button>
+          </nav>}
+        </>}
       </ShopDialog>}
-      {signedIn && detailId && (mode !== 'lookup' || detail) && <OrderDetails order={detail} cakes={cakeById} formatPrice={formatPrice}
+
+      {signedIn && detailId && !hasSecondaryAction && (mode !== 'lookup' || detail) && <OrderDetails order={detail} cakes={cakeById} formatPrice={formatPrice}
         loading={!tracked || tracked.loading} error={tracked?.error} onRefresh={refreshDetail} onSignIn={onSignIn}
         onReview={setReviewOrder} onReorder={setReorder} onCancel={startCancellation}
         onClose={mode === 'order-detail' ? onClose : () => setDetailId('')} />}

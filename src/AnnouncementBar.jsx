@@ -21,7 +21,7 @@ const announcements = [
   },
   {
     message: 'Khám phá những hương vị ngọt ngào tại Góc Ngọt Bakery',
-    icon: 'M10 4a8 8 0 0 0 7 7 8 8 0 0 0-7 7 8 8 0 0 0-7-7 8 8 0 0 0 7-7Zm9-2v4m-2-2h4m-2 12v4m-2-2h4',
+    icon: 'M4 13h16v7H4zM6 13V9h12v4M12 5v4M4 16c2 2 4 2 6 0s4 2 6 1l4-1',
   },
 ]
 

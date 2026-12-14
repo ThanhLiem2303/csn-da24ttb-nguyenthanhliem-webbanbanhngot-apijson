@@ -11,3 +11,37 @@ body {
 #root {
   min-height: 100vh;
 }
+:root {
+  --font-primary: 'Plus Jakarta Sans', system-ui, 'Segoe UI', sans-serif;
+  --font-slogan: 'Playfair Display', Georgia, serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --text-meta: .8125rem;
+  --text-control: .875rem;
+  --text-body: clamp(.875rem, 1.1vw, 1rem);
+  --text-product: clamp(1rem, 1.4vw, 1.125rem);
+  --text-price: clamp(1.0625rem, 1.65vw, 1.5rem);
+  --text-group: clamp(1rem, 1.5vw, 1.25rem);
+  --text-modal: clamp(1.375rem, 2.3vw, 1.75rem);
+  --text-section: clamp(1.5rem, 2.5vw, 2rem);
+  --text-brand: clamp(1.75rem, 3.5vw, 3.375rem);
+  --text-slogan: clamp(1.0625rem, 2vw, 1.75rem);
+  --leading-heading: 1.28;
+  --leading-body: 1.58;
+  --leading-control: 1.4;
+  --leading-slogan: 1.4;
+
+  font-family: var(--font-primary);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+}
+
+
+@media (max-width: 520px) {
+  :is(.website form, dialog.shop-dialog, .website .catalog-toolbar, .website .customer-order-search)
+    :is(textarea, select, input:is([type='text'], [type='search'], [type='email'], [type='tel'], [type='password'], [type='number'], [type='date'], [type='url'], :not([type]))) {
+    font-size: 1rem;
+  }
+}

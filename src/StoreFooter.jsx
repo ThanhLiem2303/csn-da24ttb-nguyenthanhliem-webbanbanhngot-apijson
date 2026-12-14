@@ -55,11 +55,15 @@ export default function StoreFooter({ onHome }) {
                 onHome()
               }}
             >
-              <img src="/logo-cake.svg" width="64" height="64" alt="" loading="lazy" />
-              <div>
-                <strong>Góc Ngọt Bakery</strong>
-                <p>Bánh ngon cho những ngày hạnh&nbsp;phúc.</p>
-                <p>Ngọt ngào trong từng khoảnh khắc.</p>
+              <span className="footer-project-label">Đồ án cơ sở ngành</span>
+              <img src="/logo-cake.svg" width="76" height="80" alt="" loading="lazy" />
+              <div className="footer-project">
+                <strong>
+                  <span>Xây dựng ứng dụng web đơn trang bán</span>{' '}
+                  <span>bánh ngọt với dữ liệu động API JSON</span>
+                </strong>
+                <span className="footer-project-divider" aria-hidden="true" />
+                <p className="footer-project-slogan">Ngọt ngào trong từng khoảnh khắc.</p>
               </div>
             </a>
           </div>
@@ -78,7 +82,7 @@ export default function StoreFooter({ onHome }) {
                   <circle cx="12" cy="7" r="3.5" />
                   <path d="M5 21v-1a7 7 0 0 1 14 0v1" />
                 </svg>
-                <span>Sinh viên thực hiện: Nguyễn Thanh Liêm</span>
+                <span>Sinh viên thực hiện: <span className="footer-student-name">Nguyễn Thanh Liêm</span></span>
               </li>
               <li>
                 <a className="footer-contact-row" href={`mailto:${storeEmail}`}>

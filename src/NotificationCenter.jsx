@@ -32,6 +32,8 @@ const iconPaths = {
   heart: 'M12 21 3.6 12.7a5.3 5.3 0 0 1 7.5-7.5l.9.9.9-.9a5.3 5.3 0 0 1 7.5 7.5L12 21Z',
   manage: 'M4 5h16v14H4zM8 9h8m-8 4h8m-8 3h4',
   send: 'm3 10 18-7-7 18-3-8-8-3Zm8 3 10-10',
+  copy: 'M8 8h12v12H8zM16 8V4H4v12h4',
+  search: 'M15 15l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
 }
 
 export function Icon({ name }) {
@@ -193,7 +195,7 @@ function NotificationContent({ item, showClock, admin }) {
         {item.createdAt ? <time dateTime={item.createdAt} title={fullTime.format(new Date(item.createdAt))}>
           {showClock ? clockTime.format(new Date(item.createdAt)) : timeLabel(item.createdAt)}
         </time> : <span>Vừa xong</span>}
-        {admin && <span className="notification-action">Xem chi tiết →</span>}
+        {(admin || item.requestId) && <span className="notification-action">Xem chi tiết →</span>}
       </span>
       {!item.read && <span className="notification-dot" role="img" aria-label="Chưa đọc" />}
     </>
@@ -219,7 +221,7 @@ function NotificationRow({ item, admin, busy, showClock, onSelect, onRemove }) {
 }
 
 export default function NotificationCenter({
-  token, role, restoreError, refreshVersion, reopenVersion, request, onAdminSelect, onSignIn, onOrder, onOffers,
+  token, role, restoreError, refreshVersion, reopenVersion, request, onAdminSelect, onSignIn, onOrder, onCustomRequest, onOffers,
 }) {
   const admin = role === 'admin'
   const filters = admin ? adminFilters : customerFilters
@@ -246,11 +248,13 @@ export default function NotificationCenter({
     if (mutation) setBusy(true)
     try {
       const path = admin ? '/admin/notifications' : '/notifications'
-      const next = await request(path + suffix, { method, token, signal: controller.signal })
+      const response = await request(path + suffix, { method, token, signal: controller.signal })
       if (controller.signal.aborted) return false
-      if (!Array.isArray(next?.items) || !Number.isInteger(next.unreadCount)) {
+      if (!Array.isArray(response?.items) || !Number.isInteger(response.unreadCount)) {
         throw new Error('Dữ liệu thông báo không hợp lệ.')
       }
+      const items = response.items.filter(item => !String(item.id).startsWith('custom-workflow:'))
+      const next = { ...response, items, unreadCount: items.filter(item => !item.read).length }
       const snapshot = observed.current
       if (!snapshot) {
         observed.current = { since: Date.parse(next.observedAt) || Date.now(), ids: new Set(next.items.map(item => item.id)) }
@@ -339,6 +343,7 @@ export default function NotificationCenter({
     }
     close(false)
     if (admin) onAdminSelect(item.target)
+    else if (item.requestId) onCustomRequest(item.requestId)
     else if (item.type === 'offer') onOffers()
     else onOrder(item.orderId)
   }

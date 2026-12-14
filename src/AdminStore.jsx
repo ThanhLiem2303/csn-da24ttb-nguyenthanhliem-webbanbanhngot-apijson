@@ -5,7 +5,7 @@ import AdminCatalog from './AdminCatalog.jsx'
 import AdminReviews from './AdminReviews.jsx'
 import AdminNotificationCampaigns from './AdminNotificationCampaigns.jsx'
 import { Icon as NotificationIcon } from './NotificationCenter.jsx'
-import { AdminCustomRequests } from './ShopActions.jsx'
+import CustomRequestManagement from './CustomRequestManagement.jsx'
 
 const defaultOrderFilters = { status: 'all', query: '', sort: 'newest', from: '', to: '' }
 
@@ -53,7 +53,7 @@ export default function AdminStore({
 
       <div
         key={section}
-        className={`admin-store-viewport${section === 'notifications' ? ' campaign-viewport' : ''}`}
+        className={`admin-store-viewport${section === 'notifications' ? ' campaign-viewport' : ''}${section === 'custom-requests' ? ' request-viewport' : ''}`}
         role="region"
         aria-labelledby="admin-store-section-title"
         tabIndex={0}
@@ -92,7 +92,7 @@ export default function AdminStore({
           />
         )}
 
-        {section === 'custom-requests' && <AdminCustomRequests loadRequests={loadCustomRequests}
+        {section === 'custom-requests' && <CustomRequestManagement admin loadRequests={loadCustomRequests}
           targetId={initialTarget?.section === 'custom-requests' ? initialTarget.id : undefined} />}
 
         {section === 'reviews' && (

@@ -1,0 +1,70 @@
+.modal-card.shop-dialog.promotions-dialog {
+  width: min(950px, calc(100% - 24px));
+  max-height: 90dvh;
+  border-radius: 22px;
+  background: #fcf8f4;
+  color: #493029;
+}
+.promotions-dialog .shop-dialog-content {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: calc(90dvh - 2px);
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.promotions-dialog .shop-dialog-header {
+  position: relative;
+  padding: 16px 58px 12px 20px;
+  border-bottom: 1px solid var(--shop-pink-line);
+}
+.promotions-dialog .shop-dialog-header em { color: var(--shop-pink-strong); font-style: normal; }
+.promotions-dialog .shop-dialog-header small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.offers-content { display: grid; gap: 13px; min-height: 0; padding: 14px 20px 16px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.offers-content :is(p, h4) { margin: 0; }
+.offers-content .shop-promo-section { gap: 8px; }
+.offers-content .shop-promo-section h3 { font-size: var(--text-group); font-weight: var(--weight-semibold); line-height: var(--leading-heading); }
+.offers-content .shop-promo-section + .shop-promo-section { border-top: 1px solid var(--shop-pink-line); padding-top: 12px; }
+.offers-content .shop-promo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.offers-content .shop-promo-card { gap: 7px 10px; padding: 8px; }
+.offers-content .shop-promo-card .shop-offer-photo { width: clamp(80px, 11vw, 108px); height: auto; aspect-ratio: 1; }
+.offers-content .shop-offer-photo svg { width: 22px; height: 22px; color: var(--shop-pink-strong); }
+.offers-content .shop-promo-card .button { justify-self: stretch; min-height: 38px; }
+.offers-product-copy { display: grid; gap: 3px; }
+.offers-product-copy .shop-promo-price { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; font-size: 16px; }
+.offers-accent { color: var(--wine-dark); font-weight: 600; }
+.offers-saving { color: #466449; }
+.offers-content .shop-code-card {
+  --offers-ticket-ink: #873454;
+  --offers-ticket-line: #d6a8ba;
+  padding: 10px 12px;
+  border: 0;
+  background: #f3e2e9;
+  gap: 4px;
+}
+.offers-content .shop-code-card[data-seasonal='true'] {
+  --offers-ticket-ink: #425e46;
+  --offers-ticket-line: #a6b8a2;
+  background: #e5eee1;
+}
+.offers-discount { font-size: 21px; color: var(--offers-ticket-ink); }
+.offers-voucher-meta { display: flex; flex-wrap: wrap; gap: 3px 9px; color: var(--offers-ticket-ink); font-size: 12px; }
+.offers-voucher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--offers-ticket-line);
+}
+.offers-voucher-actions strong { color: var(--offers-ticket-ink); margin-inline-end: auto; }
+.offers-voucher-actions .button { min-height: 34px; }
+.offers-note, .offers-copy-feedback { font-size: 12px; color: #735f65; }
+.offers-copy-feedback:empty { position: absolute; }
+@media (max-width: 650px) {
+  .offers-content .shop-promo-grid { grid-template-columns: minmax(0, 1fr); }
+  .offers-content { padding-inline: 12px; }
+  .promotions-dialog .shop-dialog-header { padding-inline-start: 12px; }
+}
