@@ -2,9 +2,9 @@ import { useState } from 'react'
 
 const initialCategoryCount = 5
 const pricePresets = [
-  ['Dưới 50.000 đ', '', '49999'],
-  ['50.000 – 100.000 đ', '50000', '100000'],
-  ['Trên 100.000 đ', '100001', ''],
+  ['Dưới 50k', '', '49999'],
+  ['50–100k', '50000', '100000'],
+  ['Trên 100k', '100001', ''],
 ]
 
 function FilterIcon({ type }) {
@@ -75,7 +75,11 @@ export default function CatalogSidebar({ open, onToggle, filters, onApply, onRes
     <aside className={`catalog-sidebar catalog-filter-panel${open ? '' : ' is-collapsed'}`} id="catalog-categories" aria-label="Bộ lọc sản phẩm">
       <div className="catalog-filter-heading">
         <button className="catalog-filter-toggle" type="button" aria-expanded={open} aria-controls="catalog-sidebar-content" onClick={onToggle}>
-          <span className="catalog-filter-icon" aria-hidden="true">☷</span>
+          <svg className="catalog-filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 8h5m4 0h7M4 16h9m4 0h3" />
+            <circle cx="11" cy="8" r="2" />
+            <circle cx="15" cy="16" r="2" />
+          </svg>
           <span className="catalog-filter-heading-text">Bộ lọc sản phẩm</span>
           <span className="catalog-filter-arrow" aria-hidden="true" />
         </button>
@@ -141,16 +145,6 @@ export default function CatalogSidebar({ open, onToggle, filters, onApply, onRes
           </div>
         </section>
 
-        <section className="catalog-filter-section" aria-labelledby="catalog-filter-sort-title">
-          <h3 id="catalog-filter-sort-title"><FilterIcon type="sort" />Sắp xếp sản phẩm</h3>
-          <div className="catalog-filter-select">
-            <select value={draft.sortOrder} aria-labelledby="catalog-filter-sort-title" onChange={event => patch({ sortOrder: event.target.value })}>
-              {sortOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-            </select>
-            <span className="catalog-filter-arrow" aria-hidden="true" />
-          </div>
-        </section>
-
         <section className="catalog-filter-section catalog-status-options" aria-labelledby="catalog-filter-status-title">
           <h3 id="catalog-filter-status-title"><FilterIcon type="status" />Trạng thái sản phẩm</h3>
           <label><input type="checkbox" checked={draft.onlyInStock} onChange={event => patch({ onlyInStock: event.target.checked })} />
@@ -160,6 +154,15 @@ export default function CatalogSidebar({ open, onToggle, filters, onApply, onRes
           {draft.onlyOnSale && !offersEnabled && <small>Đang lọc ưu đãi thử nghiệm.</small>}
         </section>
 
+        <section className="catalog-filter-section" aria-labelledby="catalog-filter-sort-title">
+          <h3 id="catalog-filter-sort-title"><FilterIcon type="sort" />Sắp xếp sản phẩm</h3>
+          <div className="catalog-filter-select">
+            <select value={draft.sortOrder} aria-labelledby="catalog-filter-sort-title" onChange={event => patch({ sortOrder: event.target.value })}>
+              {sortOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+            </select>
+            <span className="catalog-filter-arrow" aria-hidden="true" />
+          </div>
+        </section>
       </form>
       {open && (
         <div className="catalog-filter-footer">

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&text=M%E1%BB%97i%20chi%E1%BA%BFc%20b%C3%A1nh&display=swap');
+
 .footer-card {
   border-top: 1px solid var(--shop-pink-line);
   background: var(--shop-pink-surface);
@@ -28,50 +30,52 @@
   align-content: center;
 }
 
-.footer-brand-column { align-content: start; }
-
 .footer-brand {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px 8px;
+  display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.footer-brand img {
-  width: clamp(38px, 3.4vw, 49px);
-  height: auto;
-  translate: -5px;
-}
-
 .footer-brand strong {
   display: block;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
   color: #493029;
-  font-size: min(1.0625rem, 5.2cqi);
-  font-weight: 650;
-  line-height: 1.4;
-  text-align: justify;
-  text-align-last: justify;
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
 }
 
-.footer-brand strong span { display: block; white-space: nowrap; }
+.footer-brand strong span {
+  display: block;
+  text-wrap: balance;
+}
 
 .footer-project {
   container-type: inline-size;
   display: grid;
-  align-self: center;
-  width: 100%;
-  justify-items: start;
-  gap: 5px;
+  justify-items: center;
+  gap: 7px;
   min-width: 0;
   font-family: var(--font-primary);
-  text-align: left;
+  text-align: center;
+}
+
+@media (min-width: 1025px) {
+  @container (min-width: 18rem) {
+    .footer-brand strong span {
+      text-align: justify;
+      text-align-last: justify;
+    }
+  }
 }
 
 .footer-project-label {
-  grid-column: 1 / -1;
+  color: var(--wine-dark);
+  font-size: .75rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: .1rem;
+  line-height: 1.35;
 }
 
 .footer-project-divider {
@@ -83,12 +87,14 @@
 
 .footer-project-slogan {
   margin: 0;
-  color: var(--wine-dark);
-  font-family: var(--font-slogan);
-  font-size: .8rem;
-  font-style: italic;
-  font-weight: var(--weight-regular);
-  line-height: 1.4;
+  color: #4f3b34;
+  font-size: clamp(.875rem, 1vw, 1rem);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-control);
+}
+
+.footer-project-slogan span {
+  color: #af4a6d;
 }
 
 .footer-social p {
@@ -98,7 +104,6 @@
   line-height: 1.5;
 }
 
-.footer-project-label,
 .footer-contact h2,
 .footer-social h2 {
   color: var(--ink);
@@ -195,38 +200,56 @@ a.footer-social-icon:hover {
   justify-items: center;
   gap: 8px;
   padding-inline: 10px;
-  color: var(--shop-pink-strong);
-  font: italic var(--weight-regular) clamp(.83rem, 1.22vw, 1.02rem)/var(--leading-slogan) var(--font-slogan);
+  color: #382c26;
+  font: italic var(--weight-regular) clamp(1.0625rem, 1.32vw, 1.1875rem)/var(--leading-slogan) var(--font-slogan);
   text-align: center;
 }
 
 .footer-quote-title {
-  font-size: clamp(1.02rem, 1.4vw, 1.17rem);
+  color: #ad4c70;
+  font-family: 'Dancing Script', var(--font-slogan);
+  font-size: 1.12em;
+  font-weight: var(--weight-semibold);
+  letter-spacing: .015em;
+  font-style: oblique 9deg;
+  font-synthesis: style;
 }
 
-.footer-quote-outline {
-  width: 19px;
-  height: 19px;
+.footer-quote-title,
+.footer-quote-message,
+.footer-quote-divider {
+  translate: 4px;
+}
+
+.footer-quote-message {
+  margin-bottom: -4px;
+  color: #382c26;
+  letter-spacing: -.015em;
+  text-wrap: balance;
 }
 
 .footer-quote-divider {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr);
   align-items: center;
   gap: 5px;
   width: min(68%, 166px);
+  color: #d092a7;
 }
 
-.footer-quote-divider::before,
-.footer-quote-divider::after {
-  flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, currentColor 44%, transparent);
-  content: '';
+.footer-ribbon-tail {
+  display: block;
+  width: 100%;
 }
 
-.footer-quote-divider svg {
-  width: 17px;
-  height: 17px;
+.footer-ribbon-tail:last-child {
+  transform: scaleX(-1);
+}
+
+.footer-ribbon-cupcake {
+  display: block;
+  width: 32px;
+  height: 32px;
 }
 
 .footer-card :focus-visible {
@@ -235,15 +258,10 @@ a.footer-social-icon:hover {
 }
 
 @media (max-width: 1024px) {
-  .footer-brand img { width: 43px; }
   .footer-inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 12px;
     padding-block: 13px;
-  }
-
-  .footer-quote {
-    font-size: .94rem;
   }
 
   .footer-inner > :nth-child(odd) {
@@ -257,7 +275,8 @@ a.footer-social-icon:hover {
 }
 
 @media (max-width: 600px) {
-  .footer-brand img { width: 36px; }
+  .footer-quote-message { margin-bottom: -7px; }
+
   .footer-inner {
     grid-template-columns: minmax(0, 1fr);
     padding-block: 12px;

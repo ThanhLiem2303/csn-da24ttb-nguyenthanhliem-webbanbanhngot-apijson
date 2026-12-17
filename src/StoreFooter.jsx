@@ -1,7 +1,38 @@
 import './StoreFooter.css'
 import { storeEmail } from './storeContact.js'
 
-const heartPath = 'M12 21C9 19 2 13.5 2 8.7A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 22 8.7c0 4.8-7 10.3-10 12.3Z'
+function DonutRibbonTail() {
+  return (
+    <svg className="footer-ribbon-tail" viewBox="0 0 64 14">
+      <path d="M8 10C23 3 41 3 56 8" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <circle cx="2.5" cy="11" r="1.5" fill="currentColor" />
+      <circle cx="61.5" cy="9" r="1.5" fill="currentColor" />
+    </svg>
+  )
+}
+
+export function CupcakeIcon() {
+  return (
+    <svg className="footer-ribbon-cupcake" viewBox="0 0 32 32" stroke="#A64465" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6.5 20 3 10h13l3-10Z" fill="#E8ACC0" />
+      <path d="M6 21c-4-2-2-6 2.5-8 1-3 4-4 7.5-4s6.5 1 7.5 4c4.5 2 6.5 6 2.5 8Z" fill="#F5D7E2" />
+      <path d="M8.5 13c3.5 2.5 11.5 2.5 15 0" fill="none" />
+      <path d="M16 5c0-2 1.5-3.5 3.5-3.5" fill="none" />
+      <circle cx="16" cy="6.5" r="3" fill="#D47798" />
+      <path d="m11.5 23 1 5m3.5-5v5m4.5-5-1 5" fill="none" stroke="#D092A7" />
+    </svg>
+  )
+}
+
+function CupcakeRibbon() {
+  return (
+    <span className="footer-quote-divider" aria-hidden="true">
+      <DonutRibbonTail />
+      <CupcakeIcon />
+      <DonutRibbonTail />
+    </span>
+  )
+}
 
 const socialChannels = [
   {
@@ -55,15 +86,14 @@ export default function StoreFooter({ onHome }) {
                 onHome()
               }}
             >
-              <span className="footer-project-label">Đồ án cơ sở ngành</span>
-              <img src="/logo-cake.svg" width="76" height="80" alt="" loading="lazy" />
               <div className="footer-project">
+                <span className="footer-project-label">ĐỒ ÁN CƠ SỞ NGÀNH</span>
                 <strong>
                   <span>Xây dựng ứng dụng web đơn trang bán</span>{' '}
-                  <span>bánh ngọt với dữ liệu động API JSON</span>
+                  <span>bánh ngọt với dữ liệu động từ API JSON</span>
                 </strong>
                 <span className="footer-project-divider" aria-hidden="true" />
-                <p className="footer-project-slogan">Ngọt ngào trong từng khoảnh khắc.</p>
+                <p className="footer-project-slogan"><span>Ngọt ngào</span> trong từng khoảnh khắc</p>
               </div>
             </a>
           </div>
@@ -76,6 +106,12 @@ export default function StoreFooter({ onHome }) {
                   <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c3 3 9 3 12 0v-5m4-2v6" />
                 </svg>
                 <span>Đồ án cơ sở ngành</span>
+              </li>
+              <li className="footer-contact-row">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 4h18v12H3zM12 16v4m-4 0h8M7 12l3-3 3 2 4-4" />
+                </svg>
+                <span>GVHD: ThS. Phạm Thị Trúc Mai</span>
               </li>
               <li className="footer-contact-row">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -92,12 +128,6 @@ export default function StoreFooter({ onHome }) {
                   </svg>
                   <span>{storeEmail}</span>
                 </a>
-              </li>
-              <li className="footer-contact-row">
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M3 4h18v12H3zM12 16v4m-4 0h8M7 12l3-3 3 2 4-4" />
-                </svg>
-                <span>GVHD: ThS. Phạm Thị Trúc Mai</span>
               </li>
             </ul>
           </section>
@@ -123,16 +153,9 @@ export default function StoreFooter({ onHome }) {
           </section>
 
           <p className="footer-quote">
-            <svg className="footer-quote-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-              <path d={heartPath} />
-            </svg>
             <span className="footer-quote-title">Mỗi chiếc bánh</span>
-            <span>gói ghém một chút yêu thương</span>
-            <span className="footer-quote-divider" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d={heartPath} />
-              </svg>
-            </span>
+            <span className="footer-quote-message">gói ghém một chút yêu thương</span>
+            <CupcakeRibbon />
           </p>
         </div>
       </div>

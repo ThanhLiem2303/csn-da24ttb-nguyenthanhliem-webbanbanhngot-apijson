@@ -39,7 +39,9 @@ const catalogSortOptions = [
   ['sales-asc', 'Ít bán nhất'],
 ]
 const PAGE_SIZE = 6
-const FEATURED_CAKE_IDS = ['20', '25', '26', '31', '33', '34', '36']
+const DEFAULT_CATALOG_FIRST_PAGE_IDS = ['47', '50', '43', '35', '42', '41']
+const FEATURED_CAKE_IDS = ['47', '50', '39', '38', '45', '23', '35', '37']
+const SEARCH_SUGGESTED_CAKE_IDS = ['20', '25', '26', '31', '33', '34', '36']
 const BANNER_IMAGES = [
   '/banner-cupcakes.png',
   '/banner-roll-cakes.png',
@@ -89,6 +91,30 @@ function mergeCartLine(cart, product) {
     : [...cart, product]
 }
 
+const descriptionFlavors = /(?<![\p{L}\p{M}\p{N}])(?:dâu tươi và vụn dâu|chocolate(?: đậm vị| chip)?|trà xanh|dâu tây|dâu tươi|kem tươi|kem trứng|vani(?:lla)?|phô mai|caramel|trái cây|cacao|matcha|ganache|nho xanh|cà phê|thạch xoài|cherry|chanh xanh|bơ)(?![\p{L}\p{M}\p{N}])/giu
+const descriptionType = /^\s*(?:bánh\s+(?:quy|kem|su|mousse|chocolate|bông lan|donut|nướng|ngọt)(?:\s+(?:trà xanh|chocolate|cỡ nhỏ))?|croissant|canelé|pudding|mousse|donut)(?![\p{L}\p{M}\p{N}])/iu
+
+function renderCakeDescription(description) {
+  if (typeof description !== 'string') return description
+  const type = description.match(descriptionType)?.[0]
+  const emphasized = type ? [<span key={0} className="cake-description-type">{type}</span>] : []
+  let end = type?.length ?? 0
+  let remaining = type ? 1 : 2
+
+  for (const match of description.matchAll(descriptionFlavors)) {
+    if (match.index < end) continue
+    emphasized.push(
+      description.slice(end, match.index),
+      <span key={match.index} className="cake-description-flavor">{match[0]}</span>,
+    )
+    end = match.index + match[0].length
+    remaining -= 1
+    if (remaining === 0) break
+  }
+
+  return <>{emphasized}{description.slice(end)}</>
+}
+
 function formatPrice(price) {
   return `${Number(price).toLocaleString('vi-VN')} đ`
 }
@@ -112,10 +138,10 @@ function cakeMatchesSearch(cake, terms) {
   return terms.every(term => text.includes(term))
 }
 
-function readSavedCart() {
+function readSavedCart(key) {
   try {
     const savedCart = JSON.parse(
-      window.localStorage.getItem(CART_STORAGE_KEY) || '[]'
+      window.localStorage.getItem(key) || '[]'
     )
     return Array.isArray(savedCart)
       ? savedCart.filter(item => !isRetiredCake(item.id))
@@ -126,10 +152,10 @@ function readSavedCart() {
   }
 }
 
-function readSavedFavorites() {
+function readSavedFavorites(key) {
   try {
     const savedFavorites = JSON.parse(
-      window.localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]'
+      window.localStorage.getItem(key) || '[]'
     )
     return Array.isArray(savedFavorites)
       ? savedFavorites.map(String).filter(id => !isRetiredCake(id))
@@ -138,6 +164,38 @@ function readSavedFavorites() {
     console.error('Không đọc được danh sách bánh yêu thích đã lưu:', error)
     return []
   }
+}
+
+function useScopedCollection(baseKey, scope, readSaved) {
+  // The unsuffixed legacy keys have no owner. Leave them intact and unused.
+  const key = scope ? `${baseKey}:${scope}` : null
+  const saved = useMemo(() => key ? readSaved(key) : [], [key, readSaved])
+  const [changes, setChanges] = useState(() => new Map())
+  const persisted = useRef(changes)
+
+  useEffect(() => {
+    for (const [storageKey, value] of changes) {
+      if (persisted.current.get(storageKey) === value) continue
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(value))
+      } catch (error) {
+        console.error('Không lưu được dữ liệu cửa hàng:', error)
+      }
+    }
+    persisted.current = changes
+  }, [changes])
+
+  function update(next) {
+    if (!key) return
+    // Retain the originating key even if an async action finishes after logout.
+    setChanges(current => {
+      const value = current.get(key) ?? saved
+      const updated = typeof next === 'function' ? next(value) : next
+      return updated === value ? current : new Map(current).set(key, updated)
+    })
+  }
+
+  return [changes.get(key) ?? saved, update]
 }
 
 function readSessionToken(key = SESSION_STORAGE_KEY) {
@@ -266,8 +324,6 @@ function App() {
   })
   const [categoryPanelOpen, setCategoryPanelOpen] = useState(() => !window.matchMedia('(max-width: 760px)').matches)
   const [currentPage, setCurrentPage] = useState(1)
-  const [cart, setCart] = useState(readSavedCart)
-  const [favoriteCakeIds, setFavoriteCakeIds] = useState(readSavedFavorites)
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [cartModalOpen, setCartModalOpen] = useState(false)
   const [orderPreviewOpen, setOrderPreviewOpen] = useState(false)
@@ -295,6 +351,10 @@ function App() {
     return { orders: [...orders].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)), canCancel: Boolean(capabilities.customerCancellation) }
   }, [sessionToken])
   const [demoUser, setDemoUser] = useState(null)
+  const customerStorageScope = !sessionToken ? 'guest' :
+    demoUser?.id != null && demoUser.id !== '' ? `user:${demoUser.id}` : null
+  const [cart, setCart] = useScopedCollection(CART_STORAGE_KEY, customerStorageScope, readSavedCart)
+  const [favoriteCakeIds, setFavoriteCakeIds] = useScopedCollection(FAVORITES_STORAGE_KEY, customerStorageScope, readSavedFavorites)
   const [accountError, setAccountError] = useState('')
   const [accountLoading, setAccountLoading] = useState(false)
   const [adminModalOpen, setAdminModalOpen] = useState(false)
@@ -506,25 +566,6 @@ function App() {
   }, [reloadKey])
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart))
-    } catch (error) {
-      console.error('Không lưu được giỏ hàng:', error)
-    }
-  }, [cart])
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        FAVORITES_STORAGE_KEY,
-        JSON.stringify(favoriteCakeIds)
-      )
-    } catch (error) {
-      console.error('Không lưu được danh sách bánh yêu thích:', error)
-    }
-  }, [favoriteCakeIds])
-
-  useEffect(() => {
     if (!message) {
       return undefined
     }
@@ -536,6 +577,7 @@ function App() {
     () => [...new Set(cakes.map((cake) => cake.category).filter(Boolean))],
     [cakes]
   )
+  const hasCatalogFilter = Boolean(keyword.trim() || category || minimumPrice || maximumPrice || onlyInStock || onlyOnSale || favoritesOnly)
   const filteredCakes = useMemo(() => {
     const searchTerms = normalizeSearchText(keyword).split(' ').filter(Boolean)
     const results = cakes.filter((cake) => {
@@ -573,12 +615,23 @@ function App() {
           (salesCounts[String(b.id)] || 0) - (salesCounts[String(a.id)] || 0)
       )
     }
+    if (sortOrder === 'featured' && !hasCatalogFilter) {
+      DEFAULT_CATALOG_FIRST_PAGE_IDS.forEach((id, position) => {
+        if (position >= results.length) return
+        const currentPosition = results.findIndex(cake => String(cake.id) === id)
+        if (currentPosition === -1 || currentPosition === position) return
+        const displaced = results[position]
+        results[position] = results[currentPosition]
+        results[currentPosition] = displaced
+      })
+    }
     return results
   }, [
     cakes,
     category,
     favoriteCakeIds,
     favoritesOnly,
+    hasCatalogFilter,
     keyword,
     maximumPrice,
     minimumPrice,
@@ -588,16 +641,15 @@ function App() {
     sortOrder,
   ])
 
-  const hasCatalogFilter = Boolean(keyword.trim() || category || minimumPrice || maximumPrice || onlyInStock || onlyOnSale || favoritesOnly)
   const totalPages = Math.max(1, Math.ceil(filteredCakes.length / PAGE_SIZE))
   const paginationPage = Math.min(currentPage, totalPages)
 const visibleCakes = filteredCakes.slice(
   (paginationPage - 1) * PAGE_SIZE,
   paginationPage * PAGE_SIZE
 )
-  const featuredCakes = FEATURED_CAKE_IDS
-    .map((id) => cakes.find((cake) => String(cake.id) === id))
-    .filter(Boolean)
+  const findCatalogCake = id => cakes.find(cake => String(cake.id) === id)
+  const featuredCakes = FEATURED_CAKE_IDS.map(findCatalogCake).filter(Boolean)
+  const searchSuggestedCakes = SEARCH_SUGGESTED_CAKE_IDS.map(findCatalogCake).filter(Boolean)
   const bestSellingCakeIds = new Set(cakes
     .map(cake => String(cake.id))
     .filter(id => (salesCounts[id] || 0) > 0)
@@ -1026,7 +1078,7 @@ const visibleCakes = filteredCakes.slice(
           </div>
           <h3>{cake.name}</h3>
           <ReviewRating summary={reviewSummaries[String(cake.id)]} />
-          <p>{cake.description}</p>
+          <p>{renderCakeDescription(cake.description)}</p>
           <div className="cake-buy-row">
             <strong className="cake-price">{formatPrice(cake.price)}</strong>
             <div className="cake-actions-row">
@@ -1368,7 +1420,7 @@ const visibleCakes = filteredCakes.slice(
                 <div className="section-heading-copy">
                   <div className="section-heading-typography">
                     <h2>Góc Ngọt <em>Bakery</em></h2>
-                    <p>Ngọt ngào trong từng khoảnh khắc</p>
+                    <p className="section-heading-slogan"><span>Ngọt ngào</span> trong từng khoảnh khắc</p>
                   </div>
                   <div className="sweet-match-hero-actions">
                   <div className="section-heading-actions">
@@ -1412,19 +1464,23 @@ const visibleCakes = filteredCakes.slice(
                   <span className="cake-search-icon" aria-hidden="true" />
                   <span className="cake-search-trigger-text">{keyword || 'Tìm kiếm bánh ngọt...'}</span>
                 </button>
-                <label className="select-wrap sort-select">
-                  <span className="sr-only">Sắp xếp bánh</span>
+                <label className="sort-select">
                   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" />
+                    <path d="M3 5h11M3 10h8m-8 5h5m10-11v15m-4-4 4 4 4-4" />
                   </svg>
+                  <span className="sort-select-copy" aria-hidden="true">
+                    <span>Sắp xếp theo</span>
+                    <strong>{catalogSortOptions.find(([value]) => value === sortOrder)?.[1]}</strong>
+                  </span>
                   <select
+                    aria-label="Sắp xếp bánh"
                     value={sortOrder}
                     onChange={(event) => {
                       setCatalogFilters(current => ({ ...current, sortOrder: event.target.value }))
                       setCurrentPage(1)
                     }}
                   >
-                    {catalogSortOptions.map(([value, label]) => <option key={value} value={value}>Sắp xếp: {label}</option>)}
+                    {catalogSortOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
                 <button
@@ -1439,18 +1495,17 @@ const visibleCakes = filteredCakes.slice(
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d={favoriteHeartPath} />
                   </svg>
-                  Yêu thích ({favoriteCakeIds.length})
+                  <span>Yêu thích</span>
+                  <strong className="favorites-filter-count">{favoriteCakeIds.length}</strong>
                 </button>
               </div>
 
               {!hasCatalogFilter && (
               <section className="featured-section" id="featured" aria-labelledby="featured-title">
                 <div className="featured-heading">
-                  <div>
-                    <span className="eyebrow">ĐƯỢC YÊU THÍCH</span>
-                    <h2 id="featured-title">Sản phẩm nổi bật</h2>
-                    <p>Những chiếc bánh được tiệm gợi ý dành riêng cho bạn.</p>
-                  </div>
+                  <span className="eyebrow">ĐƯỢC YÊU THÍCH</span>
+                  <h2 id="featured-title">Sản phẩm nổi bật</h2>
+                  <p>Những chiếc bánh được tiệm gợi ý dành riêng cho bạn.</p>
                 </div>
                 {loading && (
                   <div className="state-message" role="status">
@@ -2198,7 +2253,7 @@ const visibleCakes = filteredCakes.slice(
         <CakeSearch
           initialQuery={keyword}
           suggestions={categories.slice(0, 4)}
-          featured={(featuredCakes.length ? featuredCakes : cakes).slice(0, 3)}
+          featured={(searchSuggestedCakes.length ? searchSuggestedCakes : cakes).slice(0, 3)}
           findCakes={query => {
             const terms = normalizeSearchText(query).split(' ').filter(Boolean)
             return cakes.filter(cake => cakeMatchesSearch(cake, terms))

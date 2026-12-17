@@ -296,9 +296,8 @@ button.sweet-match-step-control:focus-visible { outline: 2px solid var(--match-a
 }
 .sweet-match-welcome-divider::before, .sweet-match-welcome-divider::after { width: 32px; height: 1px; background: currentColor; opacity: .55; content: ''; }
 .sweet-match-welcome-question { font-size: var(--text-section); font-weight: var(--weight-bold); line-height: var(--leading-heading); animation-delay: 160ms; }
-.sweet-match-welcome-copy .sweet-match-welcome-slogan { margin: 8px 0 18px; color: #654852; font-family: var(--font-slogan); font-style: italic; font-weight: var(--weight-regular); line-height: var(--leading-slogan); animation-delay: 210ms; }
-.sweet-match-welcome-action { display: grid; justify-items: center; gap: 8px; margin-bottom: auto; animation-delay: 290ms; }
-.sweet-match-welcome-action small { color: #654852; }
+.sweet-match-welcome-action { display: grid; justify-items: center; gap: 8px; margin: 16px 0 auto; animation-delay: 230ms; }
+.sweet-match-welcome-action small { color: var(--ink); font-weight: var(--weight-bold); }
 .sweet-match-welcome-action .button { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding-inline: 22px; border-radius: 11px; box-shadow: 0 6px 12px #78365025; transition: transform 160ms ease, background-color 160ms ease; }
 .sweet-match-welcome-action .button span { transition: transform 160ms ease; }
 .sweet-match-welcome-action .button:hover { transform: translateY(-2px); background-color: #8e3655; }

@@ -247,7 +247,6 @@ export default function SweetMatch({ cakes, cart, loading, loadError, onRetry, f
         <h3 ref={title} id="sweet-match-welcome-title" tabIndex={-1}>Sweet <em>Match</em></h3>
         <span className="sweet-match-welcome-divider" aria-hidden="true"><Glyph name="heart" /></span>
         <p className="sweet-match-welcome-question">Vị ngọt nào dành cho bạn?</p>
-        <p className="sweet-match-welcome-slogan">Mỗi người một gu.<br />Mỗi gu một vị ngọt.</p>
         <div className="sweet-match-welcome-action">
           <button type="button" className="button button-primary" onClick={() => goTo(0)}>
             Bắt đầu khám phá <span aria-hidden="true">→</span>
