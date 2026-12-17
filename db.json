@@ -405,6 +405,132 @@
         "Đổ mousse lên đế, làm lạnh cho bánh định hình.",
         "Trang trí kem tươi và cherry trước khi dùng."
       ]
+    },
+    {
+      "id": "37",
+      "name": "Tiramisu cacao",
+      "description": "Tiramisu cắt miếng với lớp kem xen kẽ cốt bánh, phủ cacao và trang trí chocolate.",
+      "price": 59000,
+      "stock": 10,
+      "imageUrl": "/products/1797331198364_252993183239088804_5324971217151427776_bae3405052296f932b4f7e91dcdf767b.jpg",
+      "category": "Bánh ngọt"
+    },
+    {
+      "id": "38",
+      "name": "Donut phủ kem hồng",
+      "description": "Donut vòng phủ lớp kem hồng bóng, rắc cốm nhiều màu.",
+      "price": 32000,
+      "stock": 12,
+      "imageUrl": "/products/1797331198391_252993183239088804_5324971217151427776_e16867a7b7710081e3f7888db573dbd1.jpg",
+      "category": "Bánh donut"
+    },
+    {
+      "id": "39",
+      "name": "Cupcake kem Oreo",
+      "description": "Cupcake nhỏ phủ kem trắng, trang trí bánh quy Oreo.",
+      "price": 39000,
+      "stock": 10,
+      "imageUrl": "/products/1797331198409_252993183239088804_5324971217151427776_cd14a6fedae47ff809785cbac2b0172f.jpg",
+      "category": "Cupcake"
+    },
+    {
+      "id": "40",
+      "name": "Cupcake kem hồng cherry",
+      "description": "Cupcake cốt bánh sẫm màu, phủ kem hồng và điểm một quả cherry.",
+      "price": 39000,
+      "stock": 10,
+      "imageUrl": "/products/1797331198426_252993183239088804_5324971217151427776_caf00712b6f8678b6b70c768685374c5.jpg",
+      "category": "Cupcake"
+    },
+    {
+      "id": "41",
+      "name": "Bánh cuộn kem cherry",
+      "description": "Bánh cuộn bông lan ôm lớp kem trắng, điểm cherry trên mặt và ở giữa lát cắt.",
+      "price": 69000,
+      "stock": 8,
+      "imageUrl": "/products/1797331198436_252993183239088804_5324971217151427776_f257eeb031cdebe83d446f6f837b2300.jpg",
+      "category": "Bánh ngọt"
+    },
+    {
+      "id": "42",
+      "name": "Bánh kem cacao ly nhỏ",
+      "description": "Bánh kem tạo hình ly nhỏ, phủ bột cacao và trang trí mặt cười.",
+      "price": 135000,
+      "stock": 6,
+      "imageUrl": "/products/1797331198445_252993183239088804_5324971217151427776_b251b6ae313e35154ac0db5629fdf066.jpg",
+      "category": "Bánh kem"
+    },
+    {
+      "id": "43",
+      "name": "Bánh mì vuông phủ vụn giòn",
+      "description": "Bánh mì vuông nướng vàng, mặt bánh rắc một lớp vụn mịn.",
+      "price": 28000,
+      "stock": 12,
+      "imageUrl": "/products/1797331198452_252993183239088804_5324971217151427776_40c7a9c6adfa9ff34dcaabe2b31ab0bd.jpg",
+      "category": "Bánh nướng"
+    },
+    {
+      "id": "44",
+      "name": "Bánh sinh nhật kem gấu",
+      "description": "Bánh kem tròn phủ kem trắng, trang trí hình gấu và dòng chữ Happy Birthday.",
+      "price": 179000,
+      "stock": 5,
+      "imageUrl": "/products/1797331198462_252993183239088804_5324971217151427776_4a314b8bc3b44ea1e922cd87af610d31.jpg",
+      "category": "Bánh kem"
+    },
+    {
+      "id": "45",
+      "name": "Bánh kem Oreo mini",
+      "description": "Bánh kem nhỏ phủ lớp kem trắng chảy, điểm vụn bánh quy Oreo.",
+      "price": 89000,
+      "stock": 8,
+      "imageUrl": "/products/1797331198472_252993183239088804_5324971217151427776_1fae948202a471b533f20bbeae360be3.jpg",
+      "category": "Bánh kem"
+    },
+    {
+      "id": "46",
+      "name": "Bánh sinh nhật kem pastel",
+      "description": "Bánh kem tròn phủ kem trắng, điểm họa tiết pastel và chữ chúc mừng sinh nhật.",
+      "price": 179000,
+      "stock": 5,
+      "imageUrl": "/products/1797331198479_252993183239088804_5324971217151427776_c0ccae3044f3a60722e310aba4f8f70c.jpg",
+      "category": "Bánh kem"
+    },
+    {
+      "id": "47",
+      "name": "Bánh kem chocolate dâu",
+      "description": "Bánh kem nhỏ phủ chocolate, trang trí mặt cười và dâu tây quanh chân bánh.",
+      "price": 99000,
+      "stock": 8,
+      "imageUrl": "/products/1797331198484_252993183239088804_5324971217151427776_319d71788db75d7cfbff9d2326ccbc14.jpg",
+      "category": "Bánh kem"
+    },
+    {
+      "id": "48",
+      "name": "Bánh mì mè đen",
+      "description": "Bánh mì tròn nướng vàng, mặt bánh điểm mè đen.",
+      "price": 25000,
+      "stock": 12,
+      "imageUrl": "/products/1797331198490_252993183239088804_5324971217151427776_b71932e234ff61a6115a37065b159bb1.jpg",
+      "category": "Bánh nướng"
+    },
+    {
+      "id": "49",
+      "name": "Bánh mì bơ tỏi phô mai",
+      "description": "Bánh mì xẻ múi, phết bơ tỏi và có lớp phô mai ở giữa các múi.",
+      "price": 39000,
+      "stock": 10,
+      "imageUrl": "/products/1797331198495_252993183239088804_5324971217151427776_1aa23b977441da70d3be1864bbf1f7e3.jpg",
+      "category": "Bánh nướng"
+    },
+    {
+      "id": "50",
+      "name": "Bánh flan caramel cherry",
+      "description": "Bánh flan nhỏ dùng cùng caramel, trang trí kem trắng và cherry vàng.",
+      "price": 35000,
+      "stock": 10,
+      "imageUrl": "/products/1797331198501_252993183239088804_5324971217151427776_cf521261c490827bbf6e3f68d9f56f26.jpg",
+      "category": "Pudding"
     }
   ]
 }
