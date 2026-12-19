@@ -47,7 +47,7 @@
 .sweet-match-trigger:hover { transform: translateY(-2px); border-color: #b95f80; box-shadow: 0 7px 18px #81385824; }
 .sweet-match-trigger:focus-visible { outline: 2px solid var(--wine-dark); outline-offset: 2px; }
 .sweet-match-trigger-icon { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: #eed3df; color: #a13d60; }
-.sweet-match-trigger-icon svg { width: 23px; height: 23px; }
+.sweet-match-trigger-icon svg { width: 32px; height: 32px; }
 .sweet-match-trigger-copy { display: grid; gap: 3px; }
 .sweet-match-trigger-copy small { color: #96395b; font-size: 10px; font-weight: 700; letter-spacing: .18em; }
 .sweet-match-trigger-copy strong { font-size: clamp(13px, 1.2vw, 16px); line-height: 1.2; }
@@ -76,7 +76,7 @@
   .sweet-match-trigger { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 7px; }
   .sweet-match-arrow { position: absolute; width: 12px; height: 12px; top: 7px; right: 7px; }
   .sweet-match-trigger-icon { width: 26px; height: 26px; }
-  .sweet-match-trigger-icon svg { width: 17px; height: 17px; }
+  .sweet-match-trigger-icon svg { width: 21px; height: 21px; }
   .sweet-match-trigger-copy small { font-size: 9px; letter-spacing: .1em; }
   .sweet-match-trigger-copy > span { font-size: 10px; }
 }

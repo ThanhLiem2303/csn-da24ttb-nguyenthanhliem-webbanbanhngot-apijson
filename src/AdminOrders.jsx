@@ -40,7 +40,7 @@ function OrderCard({ order, cake, busy, orderWorkflow, updateOrder, formatPrice 
       <div className="admin-store-order-body">
         <div className="admin-order-product">
           <span className="admin-list-thumb" aria-hidden="true">
-            {image ? <img src={image} alt="" loading="lazy" /> : cake?.icon || '🍰'}
+            {image ? <img src={image} alt="" loading="lazy" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 13h16v7H4zm2 0V9h12v4m-6-4V5" /></svg>}
           </span>
           <div>
             <strong>{firstItem?.name || 'Chưa có thông tin món'}</strong>

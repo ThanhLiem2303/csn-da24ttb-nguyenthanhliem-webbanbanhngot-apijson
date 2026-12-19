@@ -5,7 +5,15 @@ import './SweetMatch.css'
 
 export function SweetMatchTrigger({ onClick, buttonRef }) {
   return <button ref={buttonRef} type="button" className="sweet-match-trigger" aria-haspopup="dialog" onClick={onClick}>
-    <span className="sweet-match-trigger-icon"><Glyph name="cake" /></span>
+    <span className="sweet-match-trigger-icon">
+      <svg viewBox="0 0 24 24" stroke="#A54366" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <g transform="rotate(-8 12 12)">
+          <rect x="2.25" y="5.5" width="19.5" height="13" rx="2" fill="#FAEAF0" />
+          <path d="m2.8 6.4 9.2 6.2 9.2-6.2M2.9 17.8l6.8-6.7m4.6 0 6.8 6.7" fill="none" />
+          <path d="M12 16.5c-1.8-1.1-4-2.9-4-4.9 0-2.3 2.7-2.8 4-.8 1.3-2 4-1.5 4 .8 0 2-2.2 3.8-4 4.9Z" fill="#D282A0" />
+        </g>
+      </svg>
+    </span>
     <span className="sweet-match-trigger-copy"><small>SWEET MATCH</small><strong>Gợi ý bánh thông minh</strong>
       <span>Tìm vị ngọt dành riêng cho bạn</span></span>
     <svg className="sweet-match-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">

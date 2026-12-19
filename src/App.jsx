@@ -391,6 +391,9 @@ function App() {
   const [orderWorkflow, setOrderWorkflow] = useState(null)
   const [adminError, setAdminError] = useState('')
   const [adminLoading, setAdminLoading] = useState(false)
+  const adminRequest = useRef(null)
+  const adminSessionVersion = useRef(0)
+  const pendingAdminRevocations = useRef(new Set())
 
   useLayoutEffect(() => {
     const header = headerRef.current
@@ -427,9 +430,11 @@ function App() {
   useEffect(() => {
     if (!adminUser) return
     const controller = new AbortController()
+    const version = adminSessionVersion.current
+    const isCurrent = () => !controller.signal.aborted && version === adminSessionVersion.current
     apiRequest('/orders/capabilities', { signal: controller.signal })
-      .then(result => { if (!controller.signal.aborted) setOrderWorkflow(Boolean(result.orderWorkflow)) })
-      .catch(() => { if (!controller.signal.aborted) setOrderWorkflow(false) })
+      .then(result => { if (isCurrent()) setOrderWorkflow(Boolean(result.orderWorkflow)) })
+      .catch(() => { if (isCurrent()) setOrderWorkflow(false) })
     return () => controller.abort()
   }, [adminUser])
 
@@ -531,12 +536,14 @@ function App() {
     if (!adminToken || adminUser) return undefined
 
     const controller = new AbortController()
+    const version = adminSessionVersion.current
+    const isCurrent = () => !controller.signal.aborted && version === adminSessionVersion.current
     apiRequest('/admin/auth/me', { token: adminToken, signal: controller.signal })
       .then(({ user }) => {
-        if (!controller.signal.aborted) setAdminUser(user)
+        if (isCurrent()) setAdminUser(user)
       })
       .catch((error) => {
-        if (controller.signal.aborted) return
+        if (!isCurrent()) return
         if (error.status === 401 || error.status === 403 || error.status === 404) {
           writeSessionToken(ADMIN_SESSION_STORAGE_KEY, '')
           setAdminToken('')
@@ -802,8 +809,8 @@ const visibleCakes = filteredCakes.slice(
     )
   }
 
-  async function refreshSalesCounts() {
-    const metrics = await apiRequest('/catalog/metrics')
+  async function refreshSalesCounts(signal) {
+    const metrics = await apiRequest('/catalog/metrics', { signal })
     if (!Array.isArray(metrics)) {
       throw new Error('Dữ liệu lượt bán từ máy chủ không đúng định dạng.')
     }
@@ -883,12 +890,35 @@ const visibleCakes = filteredCakes.slice(
 
   function closeAdminModal() {
     if (adminLoading) return
+    dismissAdminModal()
+  }
+
+  function dismissAdminModal() {
     setAdminModalOpen(false)
     setShowAdminKey(false)
     setAdminKey('')
   }
 
+  function startAdminRequest() {
+    if (adminRequest.current) return null
+    const controller = new AbortController()
+    adminRequest.current = controller
+    setAdminLoading(true)
+    setAdminError('')
+    return controller
+  }
+
+  function finishAdminRequest(controller) {
+    if (adminRequest.current !== controller) return
+    adminRequest.current = null
+    setAdminLoading(false)
+  }
+
   function clearAdminSession() {
+    adminSessionVersion.current += 1
+    adminRequest.current?.abort()
+    adminRequest.current = null
+    setAdminLoading(false)
     writeSessionToken(ADMIN_SESSION_STORAGE_KEY, '')
     setAdminToken('')
     setAdminUser(null)
@@ -901,100 +931,119 @@ const visibleCakes = filteredCakes.slice(
   async function signOutAdmin() {
     const token = adminToken
     clearAdminSession()
-    closeAdminModal()
+    dismissAdminModal()
+    setAdminInitialTarget(null)
     setAccountModalOpen(false)
     setAdminError('')
-    if (token) {
+    const pending = pendingAdminRevocations.current
+    if (token && !pending.has(token)) {
+      pending.add(token)
       try {
         await apiRequest('/admin/auth/logout', { method: 'POST', token })
       } catch (error) {
         console.error('Không thể thu hồi phiên quản trị trên máy chủ:', error)
+      } finally {
+        pending.delete(token)
       }
     }
   }
 
   async function signInAdmin(event) {
     event.preventDefault()
-    if (adminLoading) return
-    setAdminLoading(true)
-    setAdminError('')
+    const controller = startAdminRequest()
+    if (!controller) return
+    const { signal } = controller
 
     try {
       let session
       try {
-        session = await apiRequest('/admin/auth/login', { method: 'POST', adminKey })
+        session = await apiRequest('/admin/auth/login', { method: 'POST', adminKey, signal })
       } catch (error) {
-        if (error.status !== 404) throw error
-        const orders = await apiRequest('/admin/orders', { adminKey })
+        if (signal.aborted || error.status !== 404) throw error
+        const orders = await apiRequest('/admin/orders', { adminKey, signal })
+        if (signal.aborted) return
         setLegacyAdminKey(adminKey)
         setAdminUser({ name: DEFAULT_ADMIN_NAME })
         setAdminOrders(orders)
         return
       }
 
+      if (signal.aborted) return
       const { token, user } = session
       writeSessionToken(ADMIN_SESSION_STORAGE_KEY, token)
       setAdminToken(token)
       setAdminUser(user)
-      const orders = await apiRequest('/admin/orders', { token })
-      setAdminOrders(orders)
+      const orders = await apiRequest('/admin/orders', { token, signal })
+      if (!signal.aborted) setAdminOrders(orders)
     } catch (error) {
-      setAdminError(error.message)
+      if (!signal.aborted) setAdminError(error.message)
     } finally {
-      setAdminKey('')
-      setShowAdminKey(false)
-      setAdminLoading(false)
+      if (!signal.aborted) {
+        setAdminKey('')
+        setShowAdminKey(false)
+      }
+      finishAdminRequest(controller)
     }
   }
 
   async function loadAdminOrders() {
-    if (adminLoading) return
-    setAdminLoading(true)
-    setAdminError('')
+    const controller = startAdminRequest()
+    if (!controller) return
+    const { signal } = controller
 
     try {
-      const orders = await apiRequest('/admin/orders', adminCredentials)
-      setAdminOrders(orders)
+      const orders = await apiRequest('/admin/orders', { ...adminCredentials, signal })
+      if (!signal.aborted) setAdminOrders(orders)
     } catch (error) {
+      if (signal.aborted) return
       if (error.status === 401 || error.status === 403) clearAdminSession()
       setAdminError(error.message)
     } finally {
-      setAdminLoading(false)
+      finishAdminRequest(controller)
     }
   }
 
   async function updateAdminOrder(orderId, status) {
-    setAdminLoading(true)
-    setAdminError('')
+    const controller = startAdminRequest()
+    if (!controller) return
+    const { signal } = controller
     try {
       const updatedOrder = await apiRequest(
         `/admin/orders/${encodeURIComponent(orderId)}/${orderWorkflow ? 'status' : 'complete'}`,
-        { method: 'POST', ...adminCredentials, ...(orderWorkflow ? { body: JSON.stringify({ status }) } : {}) }
+        { method: 'POST', ...adminCredentials, signal, ...(orderWorkflow ? { body: JSON.stringify({ status }) } : {}) }
       )
+      if (signal.aborted) return
       setAdminOrders((orders) =>
         orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order))
       )
       setNotificationVersion(value => value + 1)
       if (updatedOrder.status === 'completed') {
         try {
-          setSalesCounts(await refreshSalesCounts())
+          const counts = await refreshSalesCounts(signal)
+          if (!signal.aborted) setSalesCounts(counts)
         } catch (error) {
-          console.error('Không tải lại được lượt bán sau khi hoàn tất đơn:', error)
+          if (!signal.aborted) console.error('Không tải lại được lượt bán sau khi hoàn tất đơn:', error)
         }
       }
     } catch (error) {
+      if (signal.aborted) return
       console.error('Không cập nhật được trạng thái đơn hàng:', error)
-      if (error.status === 401 || error.status === 403) clearAdminSession()
+      if (error.status === 401 || error.status === 403) {
+        clearAdminSession()
+        setAdminError(error.message)
+        return
+      }
       if (error.status === 409) {
         try {
-          setAdminOrders(await apiRequest('/admin/orders', adminCredentials))
+          const orders = await apiRequest('/admin/orders', { ...adminCredentials, signal })
+          if (!signal.aborted) setAdminOrders(orders)
         } catch {
           // The existing refresh action remains available.
         }
       }
-      setAdminError(error.message)
+      if (!signal.aborted) setAdminError(error.message)
     } finally {
-      setAdminLoading(false)
+      finishAdminRequest(controller)
     }
   }
 
@@ -2080,13 +2129,7 @@ const visibleCakes = filteredCakes.slice(
                 <path d="m6 6 12 12M18 6 6 18" />
               </svg>
             </button>
-            {adminUser ? (
-              <>
-                <span className="eyebrow">GÓC NGỌT BAKERY • ADMIN</span>
-                <h2 id="admin-orders-title">Quản lý cửa hàng</h2>
-                {adminError && <p className="form-error" role="alert">{adminError}</p>}
-              </>
-            ) : (
+            {!adminUser && (
               <>
                 <header className="admin-login-heading">
                   <span className="admin-login-emblem"><AdminShieldIcon /></span>
@@ -2141,6 +2184,10 @@ const visibleCakes = filteredCakes.slice(
             )}
             {adminUser && (
               <AdminStore
+                adminName={adminUser.name}
+                closeStore={closeAdminModal}
+                signOut={signOutAdmin}
+                ordersError={adminError}
                 initialTarget={adminInitialTarget}
                 requestCampaigns={adminToken ? requestCampaigns : undefined}
                 orders={adminOrders}

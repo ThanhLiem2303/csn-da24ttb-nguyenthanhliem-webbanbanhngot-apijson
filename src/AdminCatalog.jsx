@@ -21,7 +21,7 @@ function CakeRow({ cake, sold, formatPrice, targeted }) {
         <summary>
           <span className="admin-catalog-product">
             <span className="admin-list-thumb" aria-hidden="true">
-              {cake.imageUrl ? <img src={cake.imageUrl} alt="" loading="lazy" /> : cake.icon || '🍰'}
+              {cake.imageUrl ? <img src={cake.imageUrl} alt="" loading="lazy" /> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 13h16v7H4zm2 0V9h12v4m-6-4V5" /></svg>}
             </span>
             <span>
               <strong>{cake.name}</strong>
