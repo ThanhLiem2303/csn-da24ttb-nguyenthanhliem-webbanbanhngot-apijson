@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { campaignAudiences, campaignLimits, campaignTypes } from './notificationCampaign.js'
-import { Icon as NotificationIcon, NotificationPreviewCard } from './NotificationCenter.jsx'
+import { campaignAudiences, campaignLimits, campaignTypes } from '../../notificationCampaign.js'
+import { Icon as NotificationIcon, NotificationPreviewCard } from '../../features/notifications/NotificationCenter.jsx'
 import './AdminNotificationCampaigns.css'
 
 const path = '/admin/notification-campaigns'

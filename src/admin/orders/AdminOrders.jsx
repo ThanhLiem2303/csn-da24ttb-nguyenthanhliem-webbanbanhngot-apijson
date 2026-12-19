@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { OrderStatus } from './CustomerOrders.jsx'
-import { isRetiredCake } from './retiredCakes.js'
-import { cancellationReasons, nextOrderStatus, orderFilters } from './orderFlow.js'
+import { OrderStatus } from '../../features/orders/CustomerOrders.jsx'
+import { isRetiredCake } from '../../retiredCakes.js'
+import { cancellationReasons, nextOrderStatus, orderFilters } from '../../orderFlow.js'
 
 const pageSize = 8
 const timeZone = 'Asia/Ho_Chi_Minh'

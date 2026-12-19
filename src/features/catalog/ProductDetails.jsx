@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ProductReviews, ReviewRating } from './ProductReviews.jsx'
+import { ProductReviews, ReviewRating } from '../reviews/ProductReviews.jsx'
 
 const noteLimit = 200
 const tabs = [['description', 'Mô tả'], ['ingredients', 'Thành phần'], ['reviews', 'Đánh giá']]

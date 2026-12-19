@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ShopDialog } from './ShopActions.jsx'
-import { formatRating, ratingLevels, reviewTextLimit } from './reviewData.js'
+import { ShopDialog } from '../../components/shop-actions/ShopActions.jsx'
+import { formatRating, ratingLevels, reviewTextLimit } from '../../reviewData.js'
 import './Reviews.css'
 
 export function ReviewStars({ rating }) {

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { getStock, isLowStock } from './inventory.js'
+import { getStock, isLowStock } from '../../inventory.js'
 
 const pageSize = 8
 const stockOptions = [

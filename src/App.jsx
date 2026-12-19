@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import './App.css'
-import AboutDialog from './AboutDialog.jsx'
-import AnnouncementBar from './AnnouncementBar.jsx'
-import StoreFooter from './StoreFooter.jsx'
-import AdminStore from './AdminStore.jsx'
-import ProductDetails from './ProductDetails.jsx'
-import { ReviewRating } from './ProductReviews.jsx'
-import CakeSearch from './CakeSearch.jsx'
-import NotificationCenter from './NotificationCenter.jsx'
-import CustomRequestManagement from './CustomRequestManagement.jsx'
-import SweetMatch, { SweetMatchTrigger } from './SweetMatch.jsx'
-import CatalogSidebar from './CatalogSidebar.jsx'
-import { CustomCakeDialog, PromotionsDialog, ShopDialog } from './ShopActions.jsx'
-import { CustomerAccountMenu, CustomerOrders, OrderSuccessDialog } from './CustomerOrders.jsx'
+import './styles/App.css'
+import AboutDialog from './components/About/AboutDialog.jsx'
+import AnnouncementBar from './components/AnnouncementBar/AnnouncementBar.jsx'
+import StoreFooter from './components/Footer/StoreFooter.jsx'
+import AdminStore from './admin/layout/AdminStore.jsx'
+import ProductDetails from './features/catalog/ProductDetails.jsx'
+import { ReviewRating } from './features/reviews/ProductReviews.jsx'
+import CakeSearch from './features/catalog/CakeSearch.jsx'
+import NotificationCenter from './features/notifications/NotificationCenter.jsx'
+import CustomRequestManagement from './features/sweet-design/CustomRequestManagement.jsx'
+import SweetMatch, { SweetMatchTrigger } from './features/sweet-match/SweetMatch.jsx'
+import CatalogSidebar from './components/CatalogSidebar/CatalogSidebar.jsx'
+import { CustomCakeDialog, PromotionsDialog, ShopDialog } from './components/shop-actions/ShopActions.jsx'
+import { CustomerAccountMenu, CustomerOrders, OrderSuccessDialog } from './features/orders/CustomerOrders.jsx'
 import { quoteOffers, saleRates } from './shopOffers.js'
 import { isRetiredCake } from './retiredCakes.js'
 import { getCakeLimit, getCartQuantity } from './inventory.js'
@@ -43,9 +43,9 @@ const DEFAULT_CATALOG_FIRST_PAGE_IDS = ['47', '50', '43', '35', '42', '41']
 const FEATURED_CAKE_IDS = ['47', '50', '39', '38', '45', '23', '35', '37']
 const SEARCH_SUGGESTED_CAKE_IDS = ['20', '25', '26', '31', '33', '34', '36']
 const BANNER_IMAGES = [
-  '/banner-cupcakes.png',
-  '/banner-roll-cakes.png',
-  '/banner-strawberry-cupcakes.png',
+  '/banners/banner-cupcakes.png',
+  '/banners/banner-roll-cakes.png',
+  '/banners/banner-strawberry-cupcakes.png',
 ]
 
 const loadProductReviews = (cakeId, signal) => apiRequest('/cakes/' + encodeURIComponent(cakeId) + '/reviews', { signal })

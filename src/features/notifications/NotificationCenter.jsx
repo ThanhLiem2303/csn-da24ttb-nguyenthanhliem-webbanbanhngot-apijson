@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { OrderStatus } from './CustomerOrders.jsx'
-import { vietnamToday } from './shopOffers.js'
+import { OrderStatus } from '../orders/CustomerOrders.jsx'
+import { vietnamToday } from '../../shopOffers.js'
 import './NotificationCenter.css'
 
 const customerFilters = [

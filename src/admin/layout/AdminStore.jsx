@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import AdminOverview from './AdminOverview.jsx'
-import AdminOrders from './AdminOrders.jsx'
-import AdminCatalog from './AdminCatalog.jsx'
-import AdminReviews from './AdminReviews.jsx'
-import AdminNotificationCampaigns from './AdminNotificationCampaigns.jsx'
-import CustomRequestManagement from './CustomRequestManagement.jsx'
-import './AdminPremium.css'
+import AdminOverview from '../overview/AdminOverview.jsx'
+import AdminOrders from '../orders/AdminOrders.jsx'
+import AdminCatalog from '../catalog/AdminCatalog.jsx'
+import AdminReviews from '../reviews/AdminReviews.jsx'
+import AdminNotificationCampaigns from '../notifications/AdminNotificationCampaigns.jsx'
+import CustomRequestManagement from '../../features/sweet-design/CustomRequestManagement.jsx'
+import '../styles/AdminPremium.css'
 
 const defaultOrderFilters = { status: 'all', query: '', sort: 'newest', from: '', to: '' }
 

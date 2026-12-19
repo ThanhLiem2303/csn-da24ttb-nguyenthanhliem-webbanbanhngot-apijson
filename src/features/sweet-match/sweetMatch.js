@@ -1,5 +1,5 @@
-import { getCakeLimit, getCartQuantity } from './inventory.js'
-import { isRetiredCake } from './retiredCakes.js'
+import { getCakeLimit, getCartQuantity } from '../../inventory.js'
+import { isRetiredCake } from '../../retiredCakes.js'
 
 export const occasions = [
   ['birthday', 'Sinh nhật'], ['gift', 'Tặng quà'], ['gathering', 'Gặp gỡ bạn bè'], ['everyday', 'Tự thưởng'], ['any', 'Không có dịp đặc biệt'],

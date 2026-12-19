@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { ReviewDate, ReviewStars } from './ProductReviews.jsx'
-import { formatRating, ratingLevels, reviewTextLimit, summarizeReviews } from './reviewData.js'
+import { ReviewDate, ReviewStars } from '../../features/reviews/ProductReviews.jsx'
+import { formatRating, ratingLevels, reviewTextLimit, summarizeReviews } from '../../reviewData.js'
 
 export default function AdminReviews({ supported, loadReviews, updateReview, normalizeSearchText, targetId }) {
   const [data, setData] = useState(null)

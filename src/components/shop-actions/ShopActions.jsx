@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { customCakeOptions, isCouponActive, quoteOffers, referenceImageLimit, saleRates, shopCoupons, sweetCombo, vietnamToday } from './shopOffers.js'
+import { customCakeOptions, isCouponActive, quoteOffers, referenceImageLimit, saleRates, shopCoupons, sweetCombo, vietnamToday } from '../../shopOffers.js'
 import './SweetDesign.css'
 import './SweetOffers.css'
 

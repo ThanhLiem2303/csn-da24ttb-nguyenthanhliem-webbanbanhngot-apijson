@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { OrderStatus } from './CustomerOrders.jsx'
-import { orderStatuses } from './orderFlow.js'
+import { OrderStatus } from '../../features/orders/CustomerOrders.jsx'
+import { orderStatuses } from '../../orderFlow.js'
 
 const dayLength = 86_400_000
 const vietnamOffset = 7 * 60 * 60 * 1000

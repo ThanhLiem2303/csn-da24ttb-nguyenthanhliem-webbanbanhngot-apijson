@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Icon } from './NotificationCenter.jsx'
-import { vietnamToday } from './shopOffers.js'
+import { Icon } from '../notifications/NotificationCenter.jsx'
+import { vietnamToday } from '../../shopOffers.js'
 import './CustomRequestManagement.css'
 
 const pageSize = 5

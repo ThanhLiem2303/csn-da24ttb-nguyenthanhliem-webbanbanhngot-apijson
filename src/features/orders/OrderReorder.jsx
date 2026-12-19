@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ShopDialog } from './ShopActions.jsx'
-import { getCakeLimit, getCartQuantity } from './inventory.js'
+import { ShopDialog } from '../../components/shop-actions/ShopActions.jsx'
+import { getCakeLimit, getCartQuantity } from '../../inventory.js'
 
 function initialSelection(items, products, cart) {
   const used = new Map()

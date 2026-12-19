@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ShopDialog } from './ShopActions.jsx'
+import { ShopDialog } from '../../components/shop-actions/ShopActions.jsx'
 import { flavors, occasions, palates, sweetMatch } from './sweetMatch.js'
 import './SweetMatch.css'
 

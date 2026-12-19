@@ -1,4 +1,4 @@
-import { ShopDialog } from './ShopActions.jsx'
+import { ShopDialog } from '../shop-actions/ShopActions.jsx'
 import './AboutDialog.css'
 
 const values = [
