@@ -55,30 +55,100 @@
 .sweet-match-arrow { width: 18px; height: 18px; color: #96395b; transition: transform 180ms ease; }
 .sweet-match-trigger:hover .sweet-match-arrow { transform: translateX(3px); }
 
-@media (max-width: 600px) {
+@media (max-width: 1100px) {
   .section-heading:has(.sweet-match-trigger) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-height: 0;
     background: #f4e5df;
   }
+
   .section-heading:has(.sweet-match-trigger) .section-heading-art {
-    inset: 0 0 0 auto;
-    width: 44%;
+    grid-area: 1 / 2;
+    position: relative;
+    inset: auto;
+    align-self: center;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
     object-position: right center;
     transform: none;
-    mask-image: linear-gradient(to right, transparent, #000 12%);
   }
+
   .section-heading:has(.sweet-match-trigger) .section-heading-copy {
+    grid-area: 1 / 1;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
     box-sizing: border-box;
-    width: 58%;
+    width: 100%;
     margin: 0;
-    padding: 14px 4px 14px clamp(8px, 3vw, 16px);
+    padding: clamp(12px, 2vw, 22px);
   }
-  .sweet-match-trigger { grid-template-columns: auto minmax(0, 1fr); gap: 6px; padding: 7px; }
-  .sweet-match-arrow { position: absolute; width: 12px; height: 12px; top: 7px; right: 7px; }
-  .sweet-match-trigger-icon { width: 26px; height: 26px; }
-  .sweet-match-trigger-icon svg { width: 21px; height: 21px; }
-  .sweet-match-trigger-copy small { font-size: 9px; letter-spacing: .1em; }
-  .sweet-match-trigger-copy > span { font-size: 10px; }
+
+  .section-heading:has(.sweet-match-trigger) h2 {
+    font-size: clamp(20px, 2.8vw, 34px);
+  }
+
+  .section-heading:has(.sweet-match-trigger) .section-heading-slogan {
+    margin-top: 6px;
+    font-size: clamp(12px, 1.65vw, 17px);
+  }
+
+  .sweet-match-hero-actions {
+    gap: 9px;
+  }
+
+  .sweet-match-hero-actions .section-heading-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+  }
+
+  .sweet-match-hero-actions .section-heading-actions .button {
+    min-height: 40px;
+    padding: 5px 6px;
+    font-size: clamp(10px, 1.35vw, 13px);
+    white-space: normal;
+    text-align: center;
+  }
+
+  .sweet-match-hero-actions .sweet-match-trigger {
+    min-height: 54px;
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+
+  .sweet-match-hero-actions .sweet-match-trigger-icon { width: 32px; height: 32px; }
+  .sweet-match-hero-actions .sweet-match-trigger-icon svg { width: 24px; height: 24px; }
+  .sweet-match-hero-actions .sweet-match-trigger-copy { gap: 2px; }
+  .sweet-match-hero-actions .sweet-match-trigger-copy small { font-size: 9px; letter-spacing: .12em; }
+  .sweet-match-hero-actions .sweet-match-arrow { width: 14px; height: 14px; }
+}
+
+@media (max-width: 760px) {
+  .section-heading:has(.sweet-match-trigger) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-heading:has(.sweet-match-trigger) .section-heading-art {
+    grid-area: 1 / 1;
+    aspect-ratio: 2.1;
+  }
+
+  .section-heading:has(.sweet-match-trigger) .section-heading-copy {
+    grid-area: 2 / 1;
+  }
+
+  .section-heading:has(.sweet-match-trigger) h2 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .sweet-match-hero-actions .section-heading-actions .button {
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
 }
 
 @keyframes sweet-match-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }

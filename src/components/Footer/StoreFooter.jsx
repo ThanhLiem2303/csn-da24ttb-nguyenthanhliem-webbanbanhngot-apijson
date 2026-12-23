@@ -101,7 +101,7 @@ export default function StoreFooter({ onHome }) {
           <section className="footer-contact" aria-labelledby="footer-contact-title">
             <h2 id="footer-contact-title">Thông tin đồ án &amp; liên hệ</h2>
             <ul className="footer-contact-list">
-              <li className="footer-contact-row">
+              <li className="footer-contact-row footer-contact-project">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2v5c3 3 9 3 12 0v-5m4-2v6" />
                 </svg>

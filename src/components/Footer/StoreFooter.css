@@ -260,35 +260,126 @@ a.footer-social-icon:hover {
 @media (max-width: 1024px) {
   .footer-inner {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 12px;
-    padding-block: 13px;
+    gap: 10px 8px;
+    padding: 10px clamp(12px, 2vw, 20px);
   }
 
-  .footer-inner > :nth-child(odd) {
-    border-left: 0;
+  .footer-inner > * {
+    border: 0;
+    padding-inline: 0;
   }
 
-  .footer-inner > :nth-child(n + 3) {
-    padding-top: 12px;
-    border-top: 1px solid var(--shop-pink-line);
+  .footer-project {
+    gap: 4px;
+  }
+
+  .footer-project-label {
+    font-size: .6875rem;
+  }
+
+  .footer-brand strong {
+    font-size: clamp(.8125rem, 1.6vw, 1rem);
+    line-height: 1.3;
+  }
+
+  .footer-project-slogan {
+    font-size: .8125rem;
+  }
+
+  .footer-contact-project {
+    display: none;
+  }
+
+  .footer-contact h2,
+  .footer-social h2 {
+    margin-bottom: 4px;
+    font-size: .875rem;
+  }
+
+  .footer-contact-list {
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+    gap: 3px;
+  }
+
+  .footer-contact-row {
+    gap: 6px;
+    font-size: .8125rem;
+    line-height: 1.35;
+  }
+
+  .footer-contact-row > span {
+    min-width: 0;
+  }
+
+  .footer-contact-row svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .footer-student-name {
+    white-space: normal;
+  }
+
+  .footer-social-icons {
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-bottom: 0;
+  }
+
+  .footer-social-icon {
+    width: 44px;
+    box-sizing: border-box;
+    padding: 6px;
+    background-clip: content-box;
+  }
+
+  .footer-social p {
+    margin-top: 0;
+    font-size: .75rem;
+  }
+
+  .footer-quote {
+    gap: 3px;
+    font-size: clamp(.9375rem, 1.75vw, 1.0625rem);
+    line-height: 1.3;
+  }
+
+  .footer-quote-title,
+  .footer-quote-message,
+  .footer-quote-divider {
+    translate: none;
+  }
+
+  .footer-quote-message {
+    margin-bottom: 0;
+  }
+
+  .footer-quote-divider {
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+    gap: 4px;
+    width: min(60%, 126px);
+  }
+
+  .footer-quote .footer-ribbon-cupcake {
+    width: 24px;
+    height: 24px;
   }
 }
 
 @media (max-width: 600px) {
-  .footer-quote-message { margin-bottom: -7px; }
-
   .footer-inner {
     grid-template-columns: minmax(0, 1fr);
-    padding-block: 12px;
+    row-gap: 10px;
   }
 
-  .footer-inner > :nth-child(n + 2) {
-    padding-top: 11px;
+  .footer-inner > .footer-contact {
+    padding-top: 8px;
     border-top: 1px solid var(--shop-pink-line);
-    border-left: 0;
   }
 
-  .footer-contact h2 {
-    text-align: left;
+  .footer-brand strong {
+    font-size: clamp(.8125rem, 3.6vw, .9375rem);
   }
 }
