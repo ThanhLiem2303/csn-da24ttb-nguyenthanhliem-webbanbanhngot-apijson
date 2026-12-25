@@ -107,6 +107,7 @@ export default function ProductDetails({
               <section className="product-modal-section ingredients">
                 <h3>Thành phần</h3>
                 <ul className="ingredient-list">{ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}</ul>
+                <small>Thành phần và cách làm mang tính minh họa cho đồ án. Thông tin dị ứng chưa được xác minh.</small>
               </section>
             ) : <p className="review-empty">Tiệm đang cập nhật thông tin thành phần.</p>}
             {Array.isArray(cake.preparationSteps) && cake.preparationSteps.length > 0 && (

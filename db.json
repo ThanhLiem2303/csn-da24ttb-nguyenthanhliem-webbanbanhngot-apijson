@@ -413,7 +413,22 @@
       "price": 59000,
       "stock": 10,
       "imageUrl": "/products/1797331198364_252993183239088804_5324971217151427776_bae3405052296f932b4f7e91dcdf767b.jpg",
-      "category": "Bánh ngọt"
+      "category": "Bánh ngọt",
+      "ingredients": [
+        "Bánh bông lan",
+        "Cà phê",
+        "Phô mai mascarpone",
+        "Kem tươi",
+        "Bột cacao",
+        "Sô-cô-la"
+      ],
+      "detailDescription": "Lớp bánh mềm thấm cà phê xen với kem béo mịn. Bột cacao tạo hậu vị hơi đắng, cân bằng vị ngọt của kem.",
+      "preparationSteps": [
+        "Chuẩn bị cốt bánh và để cà phê nguội.",
+        "Đánh kem tươi rồi trộn nhẹ với phô mai mascarpone.",
+        "Thấm cà phê vào cốt bánh và xếp xen kẽ với kem.",
+        "Làm lạnh cho bánh đứng lớp, sau đó rắc cacao và trang trí sô-cô-la."
+      ]
     },
     {
       "id": "38",
@@ -422,7 +437,24 @@
       "price": 32000,
       "stock": 12,
       "imageUrl": "/products/1797331198391_252993183239088804_5324971217151427776_e16867a7b7710081e3f7888db573dbd1.jpg",
-      "category": "Bánh donut"
+      "category": "Bánh donut",
+      "ingredients": [
+        "Bột mì",
+        "Men bánh mì",
+        "Sữa",
+        "Trứng",
+        "Bơ",
+        "Đường bột",
+        "Màu thực phẩm hồng",
+        "Cốm màu"
+      ],
+      "detailDescription": "Bánh vòng mềm xốp, phủ lớp đường hồng mỏng và bóng. Cốm màu tạo thêm độ giòn cho mỗi miếng.",
+      "preparationSteps": [
+        "Nhào bột mì với men, sữa, trứng và bơ.",
+        "Ủ bột đến khi nở, tạo hình vòng rồi ủ thêm.",
+        "Chiên bánh đến khi mặt ngoài vàng đều và để ráo.",
+        "Nhúng lên lớp phủ đường màu hồng, rắc cốm trước khi lớp phủ se lại."
+      ]
     },
     {
       "id": "39",
@@ -431,7 +463,23 @@
       "price": 39000,
       "stock": 10,
       "imageUrl": "/products/1797331198409_252993183239088804_5324971217151427776_cd14a6fedae47ff809785cbac2b0172f.jpg",
-      "category": "Cupcake"
+      "category": "Cupcake",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Bơ",
+        "Đường",
+        "Sữa",
+        "Kem tươi",
+        "Bánh quy Oreo"
+      ],
+      "detailDescription": "Cốt cupcake mềm, phủ kem trắng nhẹ. Miếng bánh quy Oreo trên mặt tạo độ giòn và vị cacao nhẹ.",
+      "preparationSteps": [
+        "Đánh bơ với đường, thêm trứng rồi trộn với bột mì và sữa.",
+        "Chia bột vào khuôn giấy và nướng đến khi bánh chín.",
+        "Để bánh nguội rồi bắt kem trắng lên mặt.",
+        "Trang trí từng bánh bằng một miếng bánh quy Oreo."
+      ]
     },
     {
       "id": "40",
@@ -440,7 +488,24 @@
       "price": 39000,
       "stock": 10,
       "imageUrl": "/products/1797331198426_252993183239088804_5324971217151427776_caf00712b6f8678b6b70c768685374c5.jpg",
-      "category": "Cupcake"
+      "category": "Cupcake",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Bơ",
+        "Đường",
+        "Bột cacao",
+        "Kem tươi",
+        "Màu thực phẩm hồng",
+        "Cherry"
+      ],
+      "detailDescription": "Cốt cacao sẫm màu có vị đậm nhẹ, đi cùng kem hồng mềm mịn và một quả cherry trang trí.",
+      "preparationSteps": [
+        "Trộn bột mì và cacao vào hỗn hợp bơ, đường và trứng.",
+        "Chia bột vào khuôn nhỏ, nướng chín rồi để nguội.",
+        "Đánh kem tươi và pha màu hồng nhạt.",
+        "Bắt kem lên mặt bánh và đặt cherry ở giữa."
+      ]
     },
     {
       "id": "41",
@@ -449,7 +514,22 @@
       "price": 69000,
       "stock": 8,
       "imageUrl": "/products/1797331198436_252993183239088804_5324971217151427776_f257eeb031cdebe83d446f6f837b2300.jpg",
-      "category": "Bánh ngọt"
+      "category": "Bánh ngọt",
+      "ingredients": [
+        "Bột mì",
+        "Trứng",
+        "Đường",
+        "Sữa",
+        "Kem tươi",
+        "Cherry"
+      ],
+      "detailDescription": "Bông lan mềm cuộn quanh lớp kem trắng, có cherry ở giữa và trên mặt. Vị trái cây cân bằng độ béo của kem.",
+      "preparationSteps": [
+        "Đánh trứng với đường, trộn nhẹ bột mì và sữa.",
+        "Dàn bột thành lớp mỏng rồi nướng cốt bánh.",
+        "Phủ kem và xếp cherry lên cốt đã nguội, sau đó cuộn nhẹ tay.",
+        "Làm lạnh để giữ dáng cuộn và trang trí mặt bánh bằng cherry."
+      ]
     },
     {
       "id": "42",
@@ -458,7 +538,21 @@
       "price": 135000,
       "stock": 6,
       "imageUrl": "/products/1797331198445_252993183239088804_5324971217151427776_b251b6ae313e35154ac0db5629fdf066.jpg",
-      "category": "Bánh kem"
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bánh bông lan",
+        "Bột cacao",
+        "Kem tươi",
+        "Sữa",
+        "Sô-cô-la"
+      ],
+      "detailDescription": "Bánh nhỏ tạo hình chiếc ly, gồm cốt mềm và kem mịn. Lớp cacao trên mặt cho hậu vị đậm nhẹ, sô-cô-la tạo các nét trang trí.",
+      "preparationSteps": [
+        "Cắt cốt bông lan thành các lớp tròn nhỏ.",
+        "Xếp bánh xen với kem để tạo dáng ly.",
+        "Phủ kem bên ngoài, làm phẳng mặt rồi rắc cacao.",
+        "Dùng sô-cô-la tạo mặt cười và trang trí thân bánh."
+      ]
     },
     {
       "id": "43",
@@ -467,7 +561,22 @@
       "price": 28000,
       "stock": 12,
       "imageUrl": "/products/1797331198452_252993183239088804_5324971217151427776_40c7a9c6adfa9ff34dcaabe2b31ab0bd.jpg",
-      "category": "Bánh nướng"
+      "category": "Bánh nướng",
+      "ingredients": [
+        "Bột mì",
+        "Men bánh mì",
+        "Sữa",
+        "Bơ",
+        "Đường",
+        "Vụn bột bơ"
+      ],
+      "detailDescription": "Ổ bánh vuông có ruột mềm và mặt vàng thơm. Lớp vụn bơ mịn tạo độ giòn nhẹ bên ngoài.",
+      "preparationSteps": [
+        "Nhào bột mì với men, sữa, bơ và đường.",
+        "Ủ bột rồi chia thành từng phần vuông.",
+        "Trộn vụn bột bơ, rắc đều lên mặt bánh trước khi nướng.",
+        "Nướng đến khi vỏ vàng, để ráo hơi trên giá."
+      ]
     },
     {
       "id": "44",
@@ -476,7 +585,22 @@
       "price": 179000,
       "stock": 5,
       "imageUrl": "/products/1797331198462_252993183239088804_5324971217151427776_4a314b8bc3b44ea1e922cd87af610d31.jpg",
-      "category": "Bánh kem"
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bánh bông lan",
+        "Kem tươi",
+        "Sữa",
+        "Đường",
+        "Sô-cô-la",
+        "Màu thực phẩm"
+      ],
+      "detailDescription": "Bánh sinh nhật tròn, cốt mềm và phủ kem trắng mịn. Hình gấu cùng dòng chữ chúc mừng tạo điểm nhấn trên mặt bánh.",
+      "preparationSteps": [
+        "Chuẩn bị cốt bông lan rồi cắt thành các lớp.",
+        "Xếp cốt xen lớp kem, phủ kem trắng quanh bánh.",
+        "Bắt kem tạo hình gấu và thêm các chi tiết bằng sô-cô-la.",
+        "Viết chữ chúc mừng lên mặt bánh và làm lạnh để giữ dáng."
+      ]
     },
     {
       "id": "45",
@@ -485,7 +609,21 @@
       "price": 89000,
       "stock": 8,
       "imageUrl": "/products/1797331198472_252993183239088804_5324971217151427776_1fae948202a471b533f20bbeae360be3.jpg",
-      "category": "Bánh kem"
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bánh bông lan",
+        "Bánh quy Oreo",
+        "Kem tươi",
+        "Sữa",
+        "Sô-cô-la trắng"
+      ],
+      "detailDescription": "Bánh kem cỡ nhỏ có vụn Oreo trong lớp kem và trên mặt. Lớp phủ trắng chảy dọc thân làm nổi bật màu cacao của bánh quy.",
+      "preparationSteps": [
+        "Cắt cốt bánh thành lớp nhỏ và nghiền vụn một phần bánh quy Oreo.",
+        "Trộn vụn Oreo với kem rồi phết giữa các lớp bánh.",
+        "Rưới lớp phủ sô-cô-la trắng để tạo đường chảy quanh mép.",
+        "Rắc thêm vụn bánh quy trên mặt và làm lạnh."
+      ]
     },
     {
       "id": "46",
@@ -494,7 +632,21 @@
       "price": 179000,
       "stock": 5,
       "imageUrl": "/products/1797331198479_252993183239088804_5324971217151427776_c0ccae3044f3a60722e310aba4f8f70c.jpg",
-      "category": "Bánh kem"
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bánh bông lan",
+        "Kem tươi",
+        "Sữa",
+        "Đường",
+        "Màu thực phẩm pastel"
+      ],
+      "detailDescription": "Bánh sinh nhật tròn phủ kem trắng, cốt mềm và vị kem dịu. Các họa tiết pastel làm nổi bật dòng chữ chúc mừng.",
+      "preparationSteps": [
+        "Chuẩn bị cốt bông lan, cắt lớp rồi kẹp kem.",
+        "Phủ kem trắng, láng phẳng mặt và thành bánh.",
+        "Pha từng phần kem màu pastel để bắt họa tiết.",
+        "Thêm chữ chúc mừng và làm lạnh để ổn định lớp trang trí."
+      ]
     },
     {
       "id": "47",
@@ -503,7 +655,21 @@
       "price": 99000,
       "stock": 8,
       "imageUrl": "/products/1797331198484_252993183239088804_5324971217151427776_319d71788db75d7cfbff9d2326ccbc14.jpg",
-      "category": "Bánh kem"
+      "category": "Bánh kem",
+      "ingredients": [
+        "Bánh bông lan",
+        "Dâu tây",
+        "Kem tươi",
+        "Sô-cô-la",
+        "Đường"
+      ],
+      "detailDescription": "Bánh kem nhỏ có cốt mềm, lớp phủ sô-cô-la đậm nhẹ và dâu tây tươi quanh chân. Vị chua thanh của dâu làm dịu độ béo của kem.",
+      "preparationSteps": [
+        "Chuẩn bị cốt bánh, rửa dâu và thấm khô.",
+        "Xếp các lớp cốt bánh với kem, làm phẳng mặt và thân.",
+        "Phủ sô-cô-la lên mặt bánh rồi tạo nét mặt cười trên thân.",
+        "Xếp lát dâu quanh chân bánh và đặt một quả dâu lên mặt."
+      ]
     },
     {
       "id": "48",
@@ -512,7 +678,22 @@
       "price": 25000,
       "stock": 12,
       "imageUrl": "/products/1797331198490_252993183239088804_5324971217151427776_b71932e234ff61a6115a37065b159bb1.jpg",
-      "category": "Bánh nướng"
+      "category": "Bánh nướng",
+      "ingredients": [
+        "Bột mì",
+        "Men bánh mì",
+        "Sữa",
+        "Trứng",
+        "Bơ",
+        "Mè đen"
+      ],
+      "detailDescription": "Bánh mì tròn có mặt vàng óng, ruột mềm. Mè đen trên vỏ cho hương thơm bùi nhẹ.",
+      "preparationSteps": [
+        "Nhào bột mì với men, sữa và bơ đến khi bột mịn.",
+        "Ủ bột, chia phần và vo tròn từng ổ.",
+        "Quét trứng lên mặt rồi rắc mè đen.",
+        "Nướng đến khi mặt bánh vàng và mè dậy mùi."
+      ]
     },
     {
       "id": "49",
@@ -521,7 +702,21 @@
       "price": 39000,
       "stock": 10,
       "imageUrl": "/products/1797331198495_252993183239088804_5324971217151427776_1aa23b977441da70d3be1864bbf1f7e3.jpg",
-      "category": "Bánh nướng"
+      "category": "Bánh nướng",
+      "ingredients": [
+        "Bánh mì tròn",
+        "Bơ",
+        "Tỏi",
+        "Phô mai",
+        "Rau mùi tây"
+      ],
+      "detailDescription": "Bánh mì xẻ múi có viền giòn, bên trong mềm thơm bơ tỏi và có phô mai giữa các múi.",
+      "preparationSteps": [
+        "Xẻ bánh mì thành múi, giữ phần đáy liền nhau.",
+        "Trộn bơ với tỏi băm và rau mùi tây.",
+        "Thêm phô mai vào các khe rồi phết bơ tỏi lên mặt bánh.",
+        "Nướng lại cho vỏ vừa giòn và phô mai mềm."
+      ]
     },
     {
       "id": "50",
@@ -530,7 +725,22 @@
       "price": 35000,
       "stock": 10,
       "imageUrl": "/products/1797331198501_252993183239088804_5324971217151427776_cf521261c490827bbf6e3f68d9f56f26.jpg",
-      "category": "Pudding"
+      "category": "Pudding",
+      "ingredients": [
+        "Trứng",
+        "Sữa",
+        "Đường",
+        "Vani",
+        "Kem tươi",
+        "Cherry vàng"
+      ],
+      "detailDescription": "Flan trứng sữa mềm mịn, dùng cùng caramel hơi đắng. Kem trắng và cherry vàng tạo điểm nhấn nhẹ trên mặt.",
+      "preparationSteps": [
+        "Thắng đường thành caramel rồi rót vào đáy khuôn.",
+        "Khuấy trứng với sữa và vani, lọc hỗn hợp trước khi đổ khuôn.",
+        "Hấp hoặc nướng cách thủy đến khi flan vừa đông, sau đó làm lạnh.",
+        "Úp flan ra đĩa để caramel chảy quanh bánh, thêm kem và cherry vàng."
+      ]
     }
   ]
 }
