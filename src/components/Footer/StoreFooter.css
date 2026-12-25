@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&text=M%E1%BB%97i%20chi%E1%BA%BFc%20b%C3%A1nh&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&text=M%E1%BB%97i%20chi%E1%BA%BFc%20b%C3%A1nh%20g%C3%B3i%20gh%C3%A9m%20m%E1%BB%99t%20ch%C3%BAt%20y%C3%AAu%20th%C6%B0%C6%A1ng%20Ng%E1%BB%8Dt%20ng%C3%A0o%20trong%20t%E1%BB%ABng%20kho%E1%BA%A3nh%20kh%E1%BA%AFc&display=swap');
 
 .footer-card {
   border-top: 1px solid var(--shop-pink-line);
@@ -88,9 +88,9 @@
 .footer-project-slogan {
   margin: 0;
   color: #4f3b34;
-  font-size: clamp(.875rem, 1vw, 1rem);
-  font-weight: var(--weight-semibold);
+  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
   line-height: var(--leading-control);
+  text-wrap: balance;
 }
 
 .footer-project-slogan span {
@@ -205,14 +205,19 @@ a.footer-social-icon:hover {
   text-align: center;
 }
 
-.footer-quote-title {
-  color: #ad4c70;
+.footer-project-slogan,
+.footer-quote-title,
+.footer-quote-message {
   font-family: 'Dancing Script', var(--font-slogan);
-  font-size: 1.12em;
   font-weight: var(--weight-semibold);
-  letter-spacing: .015em;
   font-style: oblique 9deg;
   font-synthesis: style;
+}
+
+.footer-quote-title {
+  color: #ad4c70;
+  font-size: 1.12em;
+  letter-spacing: .015em;
 }
 
 .footer-quote-title,
@@ -283,7 +288,7 @@ a.footer-social-icon:hover {
   }
 
   .footer-project-slogan {
-    font-size: .8125rem;
+    font-size: clamp(1rem, 2.1vw, 1.125rem);
   }
 
   .footer-contact-project {
